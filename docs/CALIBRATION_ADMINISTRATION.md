@@ -232,7 +232,7 @@ When a new master is created for a configuration that already has one, the old m
 
 - The old master's status changes to `superseded`
 - It is kept in the library; still used for images captured while it was current, or as a fallback when no active master matches. Superseded masters are not deleted automatically
-- The new master becomes `active` and is used for all calibration
+- The new master becomes `active` and is used for new calibration from now on
 - The calibrated FITS cache is cleared so images recalibrate with the new master
 
 Masters at different temperatures are NOT superseded by each other — they coexist as temperature-specific calibration sets.
