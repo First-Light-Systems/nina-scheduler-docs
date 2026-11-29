@@ -145,13 +145,13 @@ Dark frame matching for calibration also uses this tolerance — a master dark a
 !!! note "Expiry vs Deletion"
     Expiry warnings don't delete masters — they flag them for replacement. An expired flat master is still used for calibration until a newer one replaces it. The warning tells the system (and the user) that fresh flats should be captured.
 
-**What retention deletes.** Every 6 hours the server permanently deletes frames that were **soft-deleted** (set aside, for example a master whose content failed validation) longer ago than **Master retention (days)**. If the setting is empty or 0, 180 days is used. Their files are then removed in the background, the same way as for any [deleted frame](#deleting-frames).
+**What retention deletes.** Every 6 hours the server permanently deletes frames that were **soft-deleted** (set aside, for example a master whose content failed validation) longer ago than **Master retention (days)**. Their files are then removed in the background, the same way as for any [deleted frame](#deleting-frames).
 
 Retention never touches anything else:
 
-- **Superseded and expired masters are kept.** They stay in the library, no longer used for calibration, so you can still download them, compare them, or rely on them again if you lengthen a max-age setting.
+- **Superseded and expired masters are kept.** They stay in the library and are still used for images captured while they were current, or as a fallback when no active master matches. You can also download and compare them.
 - **Active masters and individual frames are kept**, however old.
-- **No source frames are returned to the stacking pool** when retention deletes a master. The individual frames it was built from stay set aside; nothing is lost.
+- **No source frames are returned to the stacking pool** when retention deletes a master. The individual frames it was built from stay set aside; nothing is lost. If you need them for a new master, ask your server administrator to release them.
 
 ### Flat Dark-Subtraction
 
@@ -231,7 +231,7 @@ The manual creation process uses the same stacking pipeline as automatic creatio
 When a new master is created for a configuration that already has one, the old master is **superseded**:
 
 - The old master's status changes to `superseded`
-- It remains in the library for reference, no longer used for calibration. Superseded masters are not deleted automatically
+- It is kept in the library; still used for images captured while it was current, or as a fallback when no active master matches. Superseded masters are not deleted automatically
 - The new master becomes `active` and is used for all calibration
 - The calibrated FITS cache is cleared so images recalibrate with the new master
 
@@ -242,7 +242,7 @@ Masters at different temperatures are NOT superseded by each other — they coex
 You can delete a single frame, a selection of frames, or all individual frames of one type. Deleting is permanent and cannot be undone.
 
 - **The frame leaves the library at once.** It is no longer listed and is no longer used for calibration.
-- **Its files are removed in the background**, shortly afterwards, and only once nothing else uses them. A file that an observation still uses (calibration frames captured by the plugin share their file with the observation they came from) is kept, and stays available from that observation.
+- **Its files are removed in the background**, shortly afterwards, and only once nothing else uses them. A file that an observation still uses (calibration frames captured by the plugin share their file with the observation they came from) is not removed.
 - **Deleting a master returns its source frames to the stacking pool**, so a replacement can be built from them, unless another master still uses them.
 - **Partial results are reported.** If some frames could not be deleted, the notice says which and why; those frames and their files are kept. If the notice says the result is unknown (for example the connection dropped), refresh the page to see what happened.
 
