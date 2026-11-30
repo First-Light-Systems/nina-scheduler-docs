@@ -251,7 +251,7 @@ Before every dark or bias exposure, the plugin checks the camera's mechanical-sh
     For a shutterless camera, the plugin will **refuse to capture darks/bias** if it cannot guarantee the light path is blocked — it will never silently capture a contaminated dark. When this happens, NINA raises a **red error notification** explaining the reason (for example, *"set the plugin's Dark Filter option"*), and the refusal is recorded in the NINA log. The notification is throttled so the automatic dark-capture retry loop doesn't spam pop-ups.
 
 !!! note "Gap-fill darks only"
-    The Dark Filter is applied to darks and bias the server dispatches during schedule gaps (gap-filling). The **Asterism Darks** sequence instruction does not move the filter wheel — in a dark block on a shutterless camera, add NINA's **Switch Filter** (to your opaque filter) or close a cover in the block's setup steps. See [Calibration Items](#calibration-items).
+    The Dark Filter is applied to every dark and bias the plugin captures: those the server dispatches during schedule gaps (gap-filling) and, from plugin 5.8.7.0, those the **Asterism Darks** sequence instruction captures. (Earlier plugin versions did not move the wheel in Asterism Darks — add NINA's **Switch Filter** to your opaque filter ahead of it.) See [Calibration Items](#calibration-items).
 
 If the server keeps requesting darks that the plugin refuses, it automatically **backs off** dark requests for that observatory after several consecutive refusals, and resumes once a successful capture occurs or the calibration configuration changes. The fix is to set a valid Dark Filter (or confirm your camera reports a shutter) and restart capture.
 
@@ -376,7 +376,7 @@ Sequential Container   [Darks Needed + a time condition]    ← dusk or dawn dar
 └── Teardown
 ```
 
-Always give a **dark block** a time condition as well as Darks Needed, and give a **Sky-mode flat block** a Sun Altitude (and, if you have one, Loop While Safe) condition — these are what end the block when your twilight window closes. Asterism Darks captures a set only when the camera's live temperature matches it, and **skips any set whose readout mode the camera doesn't offer** rather than capturing at the wrong mode. Making the camera dark (cover, roof, opaque filter) is your sequence's job. See the [Calibration Guide](CALIBRATION_GUIDE.md#capturing-darks-in-a-sequence) for full details.
+Always give a **dark block** a time condition as well as Darks Needed, and give a **Sky-mode flat block** a Sun Altitude (and, if you have one, Loop While Safe) condition — these are what end the block when your twilight window closes. Asterism Darks captures a set only when the camera's live temperature matches it, and **skips any set whose readout mode the camera doesn't offer** rather than capturing at the wrong mode. It moves to your Dark Filter first (5.8.7.0+); closing covers and roofs is your sequence's job. See the [Calibration Guide](CALIBRATION_GUIDE.md#capturing-darks-in-a-sequence) for full details.
 
 ### Telemetry and Equipment Reporting
 

@@ -3,6 +3,7 @@
 **Document Version**: 1.4 | **Last Updated**: November 2026
 
 > **What's New** (November 2026):
+> - **Asterism Darks uses your Dark Filter** — from plugin 5.8.7.0 the instruction moves to the plugin's Dark Filter before capturing, exactly like gap-fill darks, and refuses on a shutterless camera with none configured (see [Shutterless Cameras](#shutterless-cameras))
 > - **Asterism Flats** — the flat instruction formerly called "Asterism Calibration" is now **Asterism Flats**; sequences you saved with the old name still load unchanged
 > - **Darks in your sequence** — a new **Darks Needed** condition and **Asterism Darks** instruction capture the darks and bias the server needs in a dusk/dawn block (see [Capturing Darks in a Sequence](#capturing-darks-in-a-sequence))
 > - **Sky flats keep trying** — Sky mode now retries each filter through twilight until it has its frames (see [When capture stops](#when-capture-stops))
@@ -279,7 +280,7 @@ Use them **together**, in a container that also has its **own time bound**:
 ```
 Sequential Container   [conditions: Darks Needed + a time condition, e.g. Loop Until Time or Sun Altitude]
 ├── Cool Camera                    ← if the sensor may not have settled yet
-├── Close cover / park / dark filter
+├── Close cover / park
 ├── Asterism Darks
 └── Teardown
 ```
@@ -288,7 +289,7 @@ Key points:
 
 - **The server decides what to capture.** Neither item picks exposures, gains or counts — the server works out what your recent light frames need (the same selection gap-filling uses), and the plugin works down that list.
 - **Temperature comes from the live sensor.** A set is captured only if the camera's **current** temperature matches what that set needs; other sets are skipped (the status shows *"Skipped … wants −10.0°C, sensor …"*). Put NINA's **Cool Camera** ahead of the instruction if the block can start before the sensor has settled.
-- **Making it dark is up to your sequence.** Asterism Darks does not close covers or roofs, and unlike gap-fill darks it does **not** move to the plugin's Dark Filter. Put whatever blocks light at your site — closing a cover, parking under the roof, or a **Switch Filter** to an opaque filter on a shutterless camera — in the block's setup steps, as you would for flats.
+- **It moves to your Dark Filter.** Like gap-fill darks, Asterism Darks puts the plugin's **Dark Filter** in the beam before the first set (plugin 5.8.7.0 and later). On a shutterless camera with no Dark Filter configured — or one that isn't in the wheel — it **captures nothing** and the status shows why. It does not close covers or roofs: keep those in the block's setup steps, as you would for flats. A roof that fails to close at dawn, with the scope parked toward the brightening horizon, will contaminate darks shot through an ordinary filter.
 - **Readout mode is honoured or refused.** If a set calls for a readout mode the camera doesn't offer, Asterism Darks **skips that set** (and logs why) rather than capturing it at the wrong mode, where the frames would be useless for the lights that need them.
 - **It never overlaps science.** If a science observation is running, the instruction skips its work.
 - **Your sequence must include the Asterism Container.** Asterism Darks uses its server connection; without it, the instruction stands down with *"No scheduler container found"*.
@@ -300,7 +301,7 @@ Key points:
 
 A dark or bias frame must be exposed with **no light reaching the sensor**. Cameras with a mechanical shutter do this automatically. Many CMOS cameras have **no shutter**, so the plugin must move the filter wheel to an opaque ("dark") filter before exposing — otherwise the "dark" would record sky background or whatever filter the last light frame left in the beam.
 
-If your camera is shutterless, set the plugin's **Dark Filter** option to the name of an opaque slot in your filter wheel. If no valid dark filter is configured, the plugin **refuses to capture gap-fill darks** (and raises a red notification in NINA) rather than record a contaminated frame. (In an [Asterism Darks](#capturing-darks-in-a-sequence) block, add a **Switch Filter** to the opaque filter yourself — that instruction doesn't move the wheel.) See [Dark Filter (Shutterless Cameras)](PLUGIN_SETUP.md#dark-filter-shutterless-cameras) in the Plugin Setup guide for full details.
+If your camera is shutterless, set the plugin's **Dark Filter** option to the name of an opaque slot in your filter wheel. If no valid dark filter is configured, the plugin **refuses to capture gap-fill darks** (and raises a red notification in NINA) rather than record a contaminated frame. The same applies to [Asterism Darks](#capturing-darks-in-a-sequence) blocks from plugin 5.8.7.0. (On earlier plugin versions that instruction did not move the wheel — add a **Switch Filter** to the opaque filter ahead of it.) See [Dark Filter (Shutterless Cameras)](PLUGIN_SETUP.md#dark-filter-shutterless-cameras) in the Plugin Setup guide for full details.
 
 ## Master Frame Creation
 
