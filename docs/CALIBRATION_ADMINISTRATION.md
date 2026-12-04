@@ -1,8 +1,10 @@
 # Calibration Administration
 
-**Document Version**: 1.3 | **Last Updated**: November 2026
+**Document Version**: 1.4 | **Last Updated**: November 2026
 
 > **What's New** (November 2026):
+> - **Safer frame deletes** — deleting a frame removes it from the library at once; its files are removed in the background, and only once nothing else uses them (see [Deleting Frames](#deleting-frames))
+> - **Retention clarified** — automatic clean-up permanently deletes only frames that were set aside (soft-deleted), never superseded or expired masters (see [Frame Expiry and Retention](#frame-expiry-and-retention))
 > - **Flat Dark Matching Mode** — choose Exact, Fixed short dark, or Per-exposure dark subtraction for flats, and see why each need exists in the new **Needed For** column (see [Flat Dark-Subtraction](#flat-dark-subtraction))
 >
 > **What's New** (June 2026):
@@ -45,7 +47,7 @@ The admin Calibration Library page provides full management capabilities beyond 
 Browse all master frames for a selected observatory. Each row shows the frame metadata and provides:
 
 - **Download** — download the master FITS file
-- **Delete** — permanently remove the master and its S3 storage
+- **Delete** — permanently remove the master from the library (see [Deleting Frames](#deleting-frames))
 - **Expand** — view the individual source frames that were stacked to create this master
 
 Use the filters at the top to narrow by frame type (dark, flat, bias), camera, or filter.
@@ -73,7 +75,7 @@ The admin view includes maintenance capabilities:
 - **Manual master creation** — trigger stacking for a specific configuration without waiting for the auto-stacking threshold
 - **Cache management** — clear the calibrated FITS cache to force recalibration
 - **Expiry checks** — run the expiry check manually to update master status
-- **Retention cleanup** — remove individual frames past the retention window
+- **Retention cleanup** — run the retention clean-up now rather than waiting for the next automatic run (see [Frame Expiry and Retention](#frame-expiry-and-retention))
 
 ## Calibration Settings
 
@@ -137,11 +139,19 @@ Dark frame matching for calibration also uses this tolerance — a master dark a
 | **Dark max age (days)** | 30 | Days before a master dark triggers an expiry warning |
 | **Flat max age (days)** | 7 | Days before a master flat triggers an expiry warning |
 | **Bias max age (days)** | 90 | Days before a master bias triggers an expiry warning |
-| **Individual frame retention (days)** | 30 | Days to keep individual frames after they've been used in a master |
-| **Master retention (days)** | 180 | Days to keep superseded masters before deletion |
+| **Master retention (days)** | 180 | Days to keep soft-deleted frames (masters or individual frames) before they are permanently deleted |
+| **Individual retention (days)** | 30 | Currently has no effect: individual frames are never deleted automatically |
 
 !!! note "Expiry vs Deletion"
     Expiry warnings don't delete masters — they flag them for replacement. An expired flat master is still used for calibration until a newer one replaces it. The warning tells the system (and the user) that fresh flats should be captured.
+
+**What retention deletes.** Every 6 hours the server permanently deletes frames that were **soft-deleted** (set aside, for example a master whose content failed validation) longer ago than **Master retention (days)**. Their files are then removed in the background, the same way as for any [deleted frame](#deleting-frames).
+
+Retention never touches anything else:
+
+- **Superseded and expired masters are kept.** They stay in the library and are still used for images captured while they were current, or as a fallback when no active master matches. You can also download and compare them.
+- **Active masters and individual frames are kept**, however old.
+- **No source frames are returned to the stacking pool** when retention deletes a master. The individual frames it was built from stay set aside; nothing is lost. If you need them for a new master, ask your server administrator to release them.
 
 ### Flat Dark-Subtraction
 
@@ -221,15 +231,20 @@ The manual creation process uses the same stacking pipeline as automatic creatio
 When a new master is created for a configuration that already has one, the old master is **superseded**:
 
 - The old master's status changes to `superseded`
-- It remains in the database for reference (retained for `master_retention_days`)
-- The new master becomes `active` and is used for all calibration
+- It is kept in the library; still used for images captured while it was current, or as a fallback when no active master matches. Superseded masters are not deleted automatically
+- The new master becomes `active` and is used for new calibration from now on
 - The calibrated FITS cache is cleared so images recalibrate with the new master
 
 Masters at different temperatures are NOT superseded by each other — they coexist as temperature-specific calibration sets.
 
 ### Deleting Frames
 
-Deleting a frame permanently removes it from both the database and S3 storage. This cannot be undone.
+You can delete a single frame, a selection of frames, or all individual frames of one type. Deleting is permanent and cannot be undone.
+
+- **The frame leaves the library at once.** It is no longer listed and is no longer used for calibration.
+- **Its files are removed in the background**, shortly afterwards, and only once nothing else uses them. A file that an observation still uses (calibration frames captured by the plugin share their file with the observation they came from) is not removed.
+- **Deleting a master returns its source frames to the stacking pool**, so a replacement can be built from them, unless another master still uses them.
+- **Partial results are reported.** If some frames could not be deleted, the notice says which and why; those frames and their files are kept. If the notice says the result is unknown (for example the connection dropped), refresh the page to see what happened.
 
 !!! danger "Deleting Masters"
     Deleting an active master means light images matching that configuration will no longer be calibrated. Only delete masters when you have a replacement or when the frames are genuinely invalid.
