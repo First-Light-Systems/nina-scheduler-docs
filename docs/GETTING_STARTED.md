@@ -64,6 +64,12 @@ If you're operating a telescope with the NINA plugin:
     - Drag **Asterism** container from the palette
     - Run your sequence to start receiving observations
 
+4. **Set the Camera's Readout Modes** (cameras with more than one readout mode)
+    - Once the plugin has connected, the camera appears in the observatory's calibration settings: **Admin → Calibration Library → (your observatory) → Settings**
+    - Set the camera's **Default Readout Mode** to the mode you normally image in. Observations that don't choose a mode then always run in it, and the camera is put back in it after flats and darks — otherwise the camera stays in whatever mode it was last left in, which can change from night to night
+    - Set the **Flat Readout Mode**, usually to the same mode, so flats are taken in one mode and calibrate frames in any mode
+    - See [Per-Camera Settings](CALIBRATION_ADMINISTRATION.md#per-camera-settings)
+
 **Next step**: See [Plugin Setup](PLUGIN_SETUP.md) for complete installation guide.
 
 ---
