@@ -1,7 +1,11 @@
 # Calibration Administration
 
-**Document Version**: 1.4 | **Last Updated**: November 2026
+**Document Version**: 1.5 | **Last Updated**: December 2026
 
+> **What's New** (December 2026):
+> - **Flat Readout Mode** — a per-camera setting: flats are taken in one readout mode and calibrate light frames taken in any readout mode (see [Per-Camera Settings](#per-camera-settings))
+> - **Default Readout Mode does more** — observations that don't choose a readout mode now run in the camera's Default Readout Mode, and the camera is put back in it after flats, darks and observations
+>
 > **What's New** (November 2026):
 > - **Safer frame deletes** — deleting a frame removes it from the library at once; its files are removed in the background, and only once nothing else uses them (see [Deleting Frames](#deleting-frames))
 > - **Retention clarified** — automatic clean-up permanently deletes only frames that were set aside (soft-deleted), never superseded or expired masters (see [Frame Expiry and Retention](#frame-expiry-and-retention))
@@ -189,10 +193,16 @@ Some calibration settings are configured per camera rather than per observatory.
 
 | Setting | Description |
 |---------|-------------|
-| **Default Readout Mode** | Pre-fills the readout mode on the observation submit form for this camera. Choose `— no default —` to leave the field blank (the user picks each time), or pick one of the camera's readout modes. |
+| **Default Readout Mode** | The camera's normal readout mode. It pre-fills the readout mode on the observation submit form, **observations whose exposures don't specify a readout mode run in it**, and the plugin puts the camera back in it after flats, darks and each observation. Choose `— no default —` to keep the old behaviour (the camera stays in whatever mode it was last left in). |
+| **Flat Readout Mode** | The readout mode flats are taken in. When set, the server only asks for flats in this mode, and a flat taken in it can calibrate light frames taken in **any** readout mode. Choose `— same as each frame (default) —` to keep flats strictly matched to each frame's own readout mode. |
 
 !!! tip "Why Set a Default Readout Mode"
-    The observation form would otherwise carry forward the readout mode of the previously submitted observation, which can silently drift to the wrong mode when duplicating or cloning observations. Setting a per-camera default ensures every new observation starts from the correct readout mode for that camera. Existing exposures keep their stored readout mode — only newly added exposure rows pick up the default.
+    Without a default, an observation that doesn't choose a readout mode runs in whatever mode the camera was left in — for example the mode the last flat or dark set used — so the same target can end up in different modes on different nights, each needing its own darks and flats. Setting a per-camera default makes every observation that doesn't ask for a mode run in that mode, and the camera is returned to it after flats, darks and observations. Observations that explicitly choose a readout mode keep it. On the submit form, only newly added exposure rows pick up the default.
+
+!!! tip "Why Set a Flat Readout Mode"
+    A flat records the optics — vignetting, dust shadows, filter features — which are the same in every readout mode; only the exposure level differs. With a Flat Readout Mode set, you train and take flats in **one** mode and they calibrate frames taken in any mode, instead of needing a separate set of flats for every mode a camera was used in. If a master in the frame's own mode exists and is equally close in time, it is still preferred. **Darks and bias always match each frame's own readout mode and exposure** — they are never shared across modes.
+
+    Usually you set the Flat Readout Mode to the same mode as the Default Readout Mode. Leave it unset for cameras whose readout modes use different sensor areas or produce different image sizes.
 
 ### Gap Filling
 

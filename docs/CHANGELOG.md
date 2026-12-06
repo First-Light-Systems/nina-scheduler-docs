@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.30] - 2026-12-06
+
+Readout modes and flats (server 4.37.0, user GUI 4.25.0, plugin 5.8.9.0).
+
+### Added
+
+- **Calibration Administration — Flat Readout Mode** (per-camera setting): flats are taken in one readout mode and calibrate light frames taken in any readout mode; darks and bias still match each frame's own mode.
+- **Getting Started / Plugin Setup — set the camera's readout modes**: a first-time setup step and a Plugin Setup section explaining why every multi-mode camera should have a Default Readout Mode (and usually a Flat Readout Mode).
+- **Calibration Guide — train every filter you take flats with**: trained flat settings are looked up by filter wheel position, binning, gain and offset; without a matching row the instruction falls back to auto-brightness, which can leave dim filters far too faint.
+
+### Changed
+
+- **Calibration Administration — Default Readout Mode**: besides pre-filling the submit form, observations that don't specify a readout mode now run in it, and the plugin returns the camera to it after flats, darks and observations.
+- **Calibration Guide — cameras with several readout modes**: the plugin now restores the readout mode after flats and darks; the old "Future Improvement" note is replaced by the Flat Readout Mode recommendation.
+- **Overview**: readout-mode matching notes mention the Default and Flat Readout Modes.
+
+---
+
 ## [2.29] - 2026-11-22
 
 ### Changed

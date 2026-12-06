@@ -327,6 +327,15 @@ Within the Asterism container in the NINA sequencer, an expandable **Asterism St
 
 ---
 
+### Camera Readout Modes (Server Setting)
+
+If your camera has more than one readout mode (for example a high-gain mode and an extended full-well mode), set its readout modes on the server once the plugin has connected: **Admin → Calibration Library → (your observatory) → Settings**, in the camera's card.
+
+- **Default Readout Mode** — the mode the camera normally runs in. Observations whose exposures don't specify a readout mode run in it, and the plugin returns the camera to it after flats, darks/bias and each observation. **Set this for every multi-mode camera**: without it, the camera keeps whatever mode it was last left in (for example the mode the last flat or dark set used), so frames can end up in different modes on different nights.
+- **Flat Readout Mode** — the mode flats are taken in; flats in this mode calibrate frames taken in any readout mode. Usually the same as the Default Readout Mode. Train NINA's Flat Wizard in this mode.
+
+See [Per-Camera Settings](CALIBRATION_ADMINISTRATION.md#per-camera-settings) for details.
+
 ## Using the Asterism Container
 
 ### Adding to Your Sequence

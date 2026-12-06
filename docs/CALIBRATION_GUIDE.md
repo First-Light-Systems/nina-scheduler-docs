@@ -1,7 +1,12 @@
 # Calibration Guide
 
-**Document Version**: 1.4 | **Last Updated**: November 2026
+**Document Version**: 1.5 | **Last Updated**: December 2026
 
+> **What's New** (December 2026):
+> - **One readout mode for flats** — with a camera's **Flat Readout Mode** set, flats are taken in that mode and calibrate frames in any readout mode (see [Cameras with Multiple Readout Modes](#cameras-with-internal-stacking-and-12-bit-adcs))
+> - **Readout mode put back after flats and darks** — the plugin returns the camera to its Default Readout Mode afterwards
+> - **Train every filter you take flats with** — see [Panel Mode](#panel-mode)
+>
 > **What's New** (November 2026):
 > - **Asterism Flats** — the flat instruction formerly called "Asterism Calibration" is now **Asterism Flats**; sequences you saved with the old name still load unchanged
 > - **Darks in your sequence** — a new **Darks Needed** condition and **Asterism Darks** instruction capture the darks and bias the server needs in a dusk/dawn block (see [Capturing Darks in a Sequence](#capturing-darks-in-a-sequence))
@@ -138,6 +143,13 @@ In panel mode, the instruction uses NINA's flat panel integration:
 !!! note "Flat Wizard Training"
     You can train flat exposure settings by running NINA's Flat Wizard (found in the top-level Flat Wizard tab). Once trained, the settings persist in your NINA profile and are reused automatically. This is faster than auto-brightness because no search is needed.
 
+!!! warning "Train every filter, binning and gain you take flats with"
+    A trained setting is looked up by **filter (its position in the filter wheel), binning, gain and offset**. If there is no row for the exact combination the server asks for — for example B at 1x1 when only B at 2x2 was trained — the instruction falls back to auto-brightness, which keeps a short fixed exposure and only searches the panel brightness. For a dim filter (often B or narrowband) the panel may not be able to reach the target level at that exposure, and the flats come out far too faint.
+
+    Check NINA's trained flat exposure table for a row per filter/binning/gain/offset you image with. For dim filters, train a **longer exposure** with the panel at or near full brightness until the flat reaches roughly 25,000–35,000 ADU. Setting **Flat Min ADU / Flat Max ADU** quality gates (see [Calibration Administration](CALIBRATION_ADMINISTRATION.md#quality-gates-adu)) makes the server reject flats that come out too faint or saturated, so they never build a master.
+
+    If you reorder filters in the wheel, retrain: trained settings follow the wheel position, not the filter name.
+
 ### Sky Mode
 
 Sky mode captures flats against the **twilight sky** instead of a flat panel — useful when you don't have a panel, or for wide/fast optics where panel uniformity is hard. It delegates to NINA's built-in Sky Flat routine, which automatically adjusts the exposure time as the sky brightness changes through twilight (lengthening as it darkens at dusk, shortening as it brightens at dawn).
@@ -232,7 +244,7 @@ There is typically an exposure time threshold below which internal stacking does
 
 This creates a challenge for flat frame capture because NINA's Flat Wizard does not account for readout modes. It trains a single set of brightness and exposure values per filter/gain combination. If your lights are captured in a 16-bit stacking readout mode but your Flat Wizard was trained without it, the ADU range will be different — a 12-bit image has a maximum value of 4,095 while a 16-bit image goes up to 65,535.
 
-Compounding this, **NINA resets the readout mode on every exposure**. Even if you manually set the correct readout mode before starting flat capture, NINA may revert it.
+The Asterism plugin sets the readout mode the server asks for before each flat set, dark set and observation, and puts the camera back in its **Default Readout Mode** afterwards (or, if none is set, in the mode it was in before).
 
 **The good news**: While capturing flats in the same readout mode as your lights is ideal, it is perfectly acceptable to use 12-bit flats with 16-bit science images. Flat field correction normalizes the pixel response pattern, which doesn't fundamentally change between bit depths. The results won't be completely optimal, but they are plenty good for most purposes.
 
@@ -244,11 +256,11 @@ If you want to match readout modes exactly, there is a workaround using NINA's b
 
 This ensures the Flat Wizard targets the correct ADU range for the 12-bit mode. If you forget to reset the bit depth afterwards, your light frame histogram display and other NINA features that depend on bit depth will be affected.
 
-!!! tip "Practical Advice"
-    Don't let perfect be the enemy of good. If managing readout modes for flat capture is too complex for your workflow, simply capture flats in the default readout mode. The flat field correction will still remove vignetting and dust shadows effectively.
+!!! tip "Use the Flat Readout Mode setting"
+    The simplest setup is to take all flats in **one** readout mode. Set the camera's **Flat Readout Mode** (and usually its **Default Readout Mode**) in the calibration settings — see [Per-Camera Settings](CALIBRATION_ADMINISTRATION.md#per-camera-settings). The server then only asks for flats in that mode, the plugin switches the camera to it for flats, and those flats calibrate light frames taken in any readout mode. Train the Flat Wizard once, in that mode. Darks and bias still match each frame's own readout mode.
 
-!!! note "Future Improvement"
-    NINA's Flat Wizard does not currently support per-readout-mode training. This is a known limitation — trained flat settings are stored per filter/gain combination only, with no readout mode awareness. The Asterism plugin sets the correct readout mode before each exposure block, but the underlying Flat Wizard training values must still be managed manually as described above.
+!!! note "Flat Wizard training is not per readout mode"
+    NINA stores trained flat settings per filter/binning/gain/offset only, with no readout mode. If flats were taken in more than one mode, the same trained brightness and exposure would be reused in each, giving flats that are too faint in one mode and saturated in another. Taking flats in a single Flat Readout Mode avoids this.
 
 ## Dark and Bias Frames
 

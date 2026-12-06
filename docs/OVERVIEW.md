@@ -95,7 +95,7 @@ Asterism automatically builds and maintains a calibration library for your obser
 
 - **Dark frames**: Captured automatically during gaps between science observations using the observatory's idle time
 - **Flat frames**: Captured via a dedicated NINA calibration instruction supporting both motorized flat panels (using trained settings) and twilight sky flats (with automatic brightness search)
-- **Master frame creation**: Individual frames are automatically stacked into master darks, flats, and bias frames once enough accumulate, matched by camera, gain, binning, temperature, and readout mode
+- **Master frame creation**: Individual frames are automatically stacked into master darks, flats, and bias frames once enough accumulate, matched by camera, gain, binning, temperature, and readout mode (flats can be taken in one per-camera Flat Readout Mode and used for frames in any mode)
 - **Coverage visibility**: The web interface shows calibration coverage, accumulation progress, and any uncovered filter/gain/binning configurations
 
 ### User-Controlled Calibrated Downloads
@@ -147,7 +147,7 @@ See [Guiding Guide](GUIDING_GUIDE.md) for setup and best practices.
 
 ### Readout Mode
 
-Observations support per-exposure readout mode selection for cameras that offer multiple modes (e.g., high-gain vs. low-noise). The calibration system tracks readout mode so that master frames are matched correctly to your light images.
+Observations support per-exposure readout mode selection for cameras that offer multiple modes (e.g., high-gain vs. low-noise). The calibration system tracks readout mode so that master frames are matched correctly to your light images. Each camera can have a **Default Readout Mode**, used for exposures that don't choose one, and a **Flat Readout Mode**, in which flats are taken for frames in any mode.
 
 ## Data & Storage
 
