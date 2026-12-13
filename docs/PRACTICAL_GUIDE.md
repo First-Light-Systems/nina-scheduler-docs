@@ -212,6 +212,22 @@ Changes are saved immediately and available to all users of that observatory.
 
 Asterism supports five observation types. The three most commonly used are described in detail below; **Rise to Set** and **Monitoring** are summarized after them.
 
+### Entering Dates and Times (UTC)
+
+The **Fixed Start / End Time** fields and the repeating-series **Start / End Date & Time** fields take UTC. You can type the date and time (`yyyy-MM-dd HH:mm`, 24-hour) or pick it from the calendar, or **paste** any of these:
+
+| Paste | Example | Read as |
+|-------|---------|---------|
+| Calendar date and time | `2027-01-15 03:30`, `2027/01/15 03:30:00.000` | UTC |
+| ISO 8601 | `2027-01-15T03:30:00Z`, `2027-01-15T03:30:00-03:30`, `…+0530` | Converted to UTC; no zone means UTC |
+| US date | `1/15/2027 3:30 PM` | Month first, UTC |
+| Julian Date | `JD 2461420.64583`, or the bare number `2461420.64583` | UTC |
+| Modified Julian Date | `MJD 61420.5` | UTC (a bare 5-digit number needs the `MJD` prefix) |
+
+Times are rounded to the nearest minute. Under the field, a line confirms what was entered: the UTC date and time, the Julian Date, and the same moment in your own time zone.
+
+Dates must fall in the years 2000–2099. If a Julian Date is **typed** into the field it is read as a calendar date (for example year 2461), and the field says so: paste it instead. Heliocentric or barycentric Julian Dates (HJD, BJD) are not accepted; convert them to a UTC Julian Date first.
+
 ### Fixed-Time Observations
 
 **Best for**: Exoplanet transits, occultations, time-critical events

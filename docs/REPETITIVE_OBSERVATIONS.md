@@ -38,8 +38,8 @@ Turn on **Enable Repetitive Observation** on the Repetition step, then fill in:
 
 | Field | Description | Constraints |
 |-------|-------------|-------------|
-| **Start Date & Time (UTC, Optional)** | When the series begins | Leave empty to start now. A start more than about 15 minutes in the past is refused — the field warns "this is in the past; check the UTC date" |
-| **End Date & Time (UTC, Optional)** | When the series ends | Leave empty for an ongoing series. A series whose end has already passed is refused |
+| **Start Date & Time (UTC, Optional)** | When the series begins | Leave empty to start now. Type it, pick it from the calendar, or paste ISO 8601, a US date, a Julian Date (`JD …`) or an MJD — see [Entering Dates and Times](PRACTICAL_GUIDE.md#entering-dates-and-times-utc). A start more than about 15 minutes in the past is refused — the field warns "this is in the past; check the UTC date" |
+| **End Date & Time (UTC, Optional)** | When the series ends | Leave empty for an ongoing series. Accepts the same pasted formats as the start. A series whose end has already passed is refused |
 | **Repetition Interval** — **Days** / **Hours** | Time between executions | Quick presets: Every 4 hours, Twice daily, Daily, Every 3 days, Weekly, Bi-weekly, Monthly |
 | **Maximum Executions (Optional)** | Maximum number of runs | Leave empty for unlimited (within the date range). The **Estimated Executions** box shows how many runs the settings allow |
 | **Skip If Delayed (Optional)** | Skip a run that is delayed by more than this many hours | Under **Advanced Settings** |

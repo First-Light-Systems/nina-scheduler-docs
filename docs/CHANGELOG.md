@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Unreleased]
+
+Date entry in the observation form (server 4.41.0, user GUI 4.29.0).
+
+### Added
+
+- **Practical Guide — Entering Dates and Times (UTC)**: the fixed-time and repeating-series date fields accept pasted ISO 8601, US dates, Julian Dates and MJDs, show a UTC / JD / local-time confirmation, and refuse dates outside 2000–2099 (a Julian Date typed as a calendar date).
+
+### Changed
+
+- **Repetitive Observations — Start / End Date & Time**: point to the accepted paste formats.
+
+---
+
 ## [2.30] - 2026-12-06
 
 Readout modes and flats (server 4.37.0, user GUI 4.25.0, plugin 5.8.9.0).
