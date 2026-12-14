@@ -296,6 +296,7 @@ Dates must fall in the years 2000–2099. If a Julian Date is **typed** into the
 
 **Characteristics**:
 - Window is calculated automatically from when the target rises above the minimum altitude until it sets (respecting twilight)
+- Pick the **Observation Night**: the night that begins on that date at the observatory, wherever you are. The Review step shows the calculated window in UTC before you submit
 - The exposure sequence repeats continuously throughout that window
 - The window is recalculated for each night
 
