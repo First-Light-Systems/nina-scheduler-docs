@@ -73,6 +73,12 @@ Uncheck the box to stop these messages. The delivery status is still shown on ea
 !!! note "Your server administrator must enable these"
     Delivery problem notices are **off by default** on an Asterism server. If your server administrator hasn't enabled them, you won't receive any, whatever this checkbox says.
 
+### Observatory Events
+
+**Observatory events** are emails to the owner and the admins of an observatory about the observatory itself. Today there is one: **scheduled autofocus has stopped for the night** after three failed autofocuses in a row (see [Autofocus Guide](AUTOFOCUS_GUIDE.md#when-autofocus-fails)). It is sent at most once per night per focusing instrument.
+
+To stop these emails, untick **Observatory events** under **Profile → Notifications**. They need email to be on.
+
 ### Testing Notifications
 
 Click the **Test Notifications** button in your notification preferences to send a test message through each enabled channel. You'll see per-channel success or error feedback so you can verify delivery before relying on notifications for real observations.
