@@ -15,7 +15,14 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Assigned status** — [Observation Lifecycle](OBSERVATION_LIFECYCLE.md)
 - **Asterism Assistant** (Claude) — [Asterism Assistant](ASTERISM_ASSISTANT.md), [User Profile](USER_PROFILE.md#claude-asterism-assistant)
 - **Autofocus** — [Autofocus Guide](AUTOFOCUS_GUIDE.md), [Creating Observations](CREATING_OBSERVATIONS.md)
+    - Autofocus card — [Autofocus Guide](AUTOFOCUS_GUIDE.md#the-autofocus-card)
+    - Autofocus now (button) — [Autofocus Guide](AUTOFOCUS_GUIDE.md#autofocus-now-and-cancel)
+    - Failures and stand-down — [Autofocus Guide](AUTOFOCUS_GUIDE.md#when-autofocus-fails), [Notifications](NOTIFICATIONS.md#observatory-events)
     - Filter change trigger — [Autofocus Guide](AUTOFOCUS_GUIDE.md#trigger-types)
+    - Focus field — [Autofocus Guide](AUTOFOCUS_GUIDE.md#where-it-focuses)
+    - Modes (System, Per observation, Managed by my sequence) — [Autofocus Guide](AUTOFOCUS_GUIDE.md#the-three-autofocus-modes)
+    - Safety features — [Autofocus Guide](AUTOFOCUS_GUIDE.md#safety-features)
+    - System autofocus — [Autofocus Guide](AUTOFOCUS_GUIDE.md#system-autofocus), [setting it up](AUTOFOCUS_GUIDE.md#setting-up-system-autofocus)
     - HFR-based trigger — [Autofocus Guide](AUTOFOCUS_GUIDE.md#trigger-types)
     - Per-observation overrides — [Creating Observations](CREATING_OBSERVATIONS.md)
     - Temperature-based trigger — [Autofocus Guide](AUTOFOCUS_GUIDE.md#trigger-types)
@@ -85,7 +92,7 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Flat panel** — [Calibration Guide](CALIBRATION_GUIDE.md#panel-mode)
 - **Flat Wizard** — [Calibration Guide](CALIBRATION_GUIDE.md#panel-mode), [Plugin Setup](PLUGIN_SETUP.md)
 - **Flexible observation** — [Scheduler Features](SCHEDULER_FEATURES.md), [Practical Guide](PRACTICAL_GUIDE.md)
-- **FWHM** — [Observation Files](OBSERVATION_FILES.md#quality-metrics), [Autofocus Guide](AUTOFOCUS_GUIDE.md)
+- **FWHM** — [Observation Files](OBSERVATION_FILES.md#quality-metrics), [Autofocus Guide](AUTOFOCUS_GUIDE.md#the-autofocus-card)
 
 ## G
 

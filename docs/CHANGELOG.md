@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.31] - 2026-12-20
+
+System autofocus (server 4.48.1, user GUI 4.32.0, plugin 5.9.0.8).
+
+### Added
+
+- **Autofocus Guide — System autofocus**: the three autofocus modes; how system autofocus works through a night (start of the night, the interval series between observations, every two hours inside long observations); which observations it may interrupt; how time-critical observations are protected; the focus field, the Moon rule and the star check; filters and filter offsets.
+- **Autofocus Guide — Setting up system autofocus**: the readiness checklist, the NINA sequence, and every setting with its default and range.
+- **Autofocus Guide — The Autofocus card**: what comes next, the last autofocus with its focus position, HFR, FWHM estimate and curve R², the history, **Autofocus now** and **Cancel**, and who sees what.
+- **Autofocus Guide — When autofocus fails and Safety features**: retries, the stand-down and its email, and the safety checks (run only when the telescope may be moved, the look before every move, checks during a run, the sanity check, a moved focuser, filters put back).
+- **Notifications — Observatory events**: the stand-down email and how to turn it off.
+
+### Changed
+
+- **Autofocus Guide**: the per-observation material is now one section, "Per-Observation Autofocus", at the end.
+
+---
+
 ## [2.30] - 2026-12-06
 
 Readout modes and flats (server 4.37.0, user GUI 4.25.0, plugin 5.8.9.0).
