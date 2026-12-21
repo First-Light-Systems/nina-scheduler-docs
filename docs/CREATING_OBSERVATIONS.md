@@ -107,16 +107,19 @@ Instead of entering coordinates manually, you can use the **target lookup** feat
 | Spacecraft (by NAIF id) | -211 (Roman), -170 (JWST), -139479 (Gaia) | JPL Horizons |
 | Survey designations (position embedded in the name) | WISE J224644.9+395839, ZTF J030941.49+405335.0, 2MASS J03294319+2717581, PNV J19450648+1822422 | Decoded locally (offline) |
 | Supernovae & transients | SN 2026zwy, AT2026abc, 2026zwy | Transient Name Server (local copy), then Fink and Sesame |
+| ZTF objects (alert IDs) | ZTF26acmrrhr, ZTF18abcfcoo | Transient Name Server (local copy), then the ALeRCE and Fink ZTF brokers |
 
 **How it works:**
 1. Enter the object name in the target field
 2. Click the **Lookup** button (or press Enter)
-3. The system first decodes any position-embedded survey designation locally, then checks the Transient Name Server (for supernova/transient names), JPL Horizons, SIMBAD, AAVSO VSX, VizieR, and NED
+3. The system first decodes any position-embedded survey designation locally, then checks the Transient Name Server (for supernova/transient names and ZTF object IDs), the ALeRCE and Fink ZTF brokers (for ZTF object IDs not in TNS), JPL Horizons, SIMBAD, AAVSO VSX, VizieR, and NED
 4. Coordinates are automatically filled in
 5. For solar system objects, orbital elements are stored for position calculation at observation time
 
-!!! note "Survey designations and supernovae"
+!!! note "Survey designations, supernovae and ZTF objects"
     Survey designations that embed their own J2000 position (WISE, ZTF, CSS, ASAS, ASAS-SN, 2MASS, `PNV J…`) are decoded **instantly and offline**, so they resolve even when catalog services are slow or unreachable. Supernovae and unclassified transients entered by IAU name (`SN 2026zwy`, `AT2026abc`, or just `2026zwy`) are resolved through the **Transient Name Server (TNS)** — often the only source that knows a very recent discovery. Asterism keeps its own regularly updated copy of the TNS catalog and falls back to the Fink and Sesame services for anything not yet in it, so no TNS account or credentials are needed. A discovery reported in the last hour or so may not be indexed yet — try again shortly, or enter RA/Dec manually.
+
+    **ZTF object IDs** such as `ZTF26acmrrhr` — the names the Zwicky Transient Facility's alert brokers use, as opposed to the position-embedded `ZTF J…` designations above — are resolved too. If the object has been reported to TNS, you get its IAU name and type (for example `ZTF18abcfcoo` resolves to **SN 2018cow**). Otherwise the position comes from the **ALeRCE** and **Fink** brokers, along with the object's latest ZTF magnitude. If neither broker knows the ID, the lookup says so — check the ID, or enter RA/Dec manually.
 
 !!! note "Spacecraft"
     To observe a spacecraft, enter its **NAIF id** — a negative number such as `-211` (Roman Space Telescope), `-170` (JWST) or `-139479` (Gaia). Asterism resolves it through JPL Horizons and shows **Moving Object (Spacecraft) — position computed at observation time**. The position shown in the form is approximate; a fresh position for your observatory's location is computed when the observation is dispatched, so the telescope points where the spacecraft actually is.
