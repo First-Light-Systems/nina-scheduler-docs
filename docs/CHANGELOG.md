@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.32] - 2026-12-21
+
+ZTF object IDs in target lookup (server 4.42.0).
+
+### Added
+
+- **Creating Observations — Target Name Lookup**: ZTF object IDs (e.g. `ZTF26acmrrhr`) resolve — to the IAU name and type when the object is in TNS (e.g. `ZTF18abcfcoo` → SN 2018cow), otherwise to the ALeRCE / Fink position with the latest ZTF magnitude. **Target Library** mentions them too.
+
+---
+
 ## [2.31] - 2026-12-20
 
 System autofocus (server 4.48.1, user GUI 4.32.0, plugin 5.9.0.8).
