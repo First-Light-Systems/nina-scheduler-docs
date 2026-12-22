@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.33] - 2026-12-22
+
+DATE_ENTRY_PLACEHOLDER
+
+### Added
+
+- **Practical Guide — Entering Dates and Times (UTC)**: the fixed-time and repeating-series date fields accept pasted ISO 8601, US dates, Julian Dates and MJDs, show a UTC / JD / local-time confirmation, and refuse dates outside 2000–2099 (a Julian Date typed as a calendar date).
+
+### Changed
+
+- **Repetitive Observations — Start / End Date & Time**: point to the accepted paste formats.
+
+---
+
+
 ## [2.32] - 2026-12-21
 
 ZTF object IDs in target lookup (server 4.42.0).
