@@ -38,7 +38,7 @@ All six runs succeeded. No observation was cut short.
 
 ### When it focuses
 
-**At the start of the night.** The first time Asterism gets control after dusk, it focuses before asking for the first observation. The night starts again at local noon, so every night begins with a fresh autofocus.
+**At the start of the night.** The first time Asterism gets control after dusk, it focuses before asking for the first observation. A new night starts at local noon, worked out from the observatory's longitude (local solar noon: about 19:00 UTC for a site at 105° W), so every night begins with a fresh autofocus. The PC's time zone does not matter, so a PC that runs on UTC is fine.
 
 **On a schedule between observations.** After the first autofocus, the next ones come after the intervals in the **interval series**. The default series is 60, 120, 240 minutes: with it, autofocuses come about 1 hour, 3 hours and 7 hours after the first. The last number repeats. The schedule is only a "due from" time: the autofocus waits for a moment between two observations.
 
@@ -58,6 +58,13 @@ By default the telescope may focus inside observations whose timing is flexible,
 | Exoplanet transit | No |
 | Monitoring observation | No |
 | Time window ("between these hours"), rise-to-set, repeating series, and other time-based observations | Yes, every two hours |
+
+Each observation can change this. When you create or edit an observation for a telescope in System mode, its **Autofocus** step offers:
+
+- **Autofocus during this observation:** *Default* (as in the table; the form says which applies), *Allow*, or *Don't allow*. Choose *Don't allow* for an observation that must not be interrupted, such as a long photometric series.
+- **Initial autofocus at the target:** one autofocus at the target before the first frame, in NINA's autofocus filter. Usually not needed, since the telescope is in focus already; its time counts toward the observation.
+
+The per-observation triggers (every N minutes, temperature, HFR and so on) are not shown for a telescope in System mode: they do not apply there. See [Creating Observations](CREATING_OBSERVATIONS.md#step-5-autofocus-settings).
 
 !!! note "Autofocus time and observing time"
     An autofocus between observations belongs to nobody: it is not charged to anyone's observing time, and the next observation still gets its full time. An autofocus inside an observation is part of that observation's time.
@@ -101,7 +108,7 @@ The Autofocus settings show a checklist. System mode can be chosen only when all
 | Plugin 5.9 or later | Update the Asterism plugin in NINA and restart NINA. |
 | Filter offsets in use | Measure the offsets in NINA, then turn on **Use filter wheel offsets** (Options → Autofocus). Restart NINA. |
 | An autofocus filter | Tick one filter as the autofocus filter in NINA (Options → Equipment → Filter wheel). Restart NINA. Without one, a filter named L, Lum, Luminance or Clear is used. |
-| The observatory's time zone | Set it in the observatory's location. The night starts at local noon. |
+| The observatory's local noon | Comes from the site's longitude in NINA (Options → General → Astrometry), or else the observatory's time zone. The night starts at local noon. |
 | Not in test mode | **Respect Dark Time** must be on (in test mode the telescope also focuses by day). |
 
 Also check your **NINA sequence**:

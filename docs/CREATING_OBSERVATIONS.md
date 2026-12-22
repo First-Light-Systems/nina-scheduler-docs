@@ -232,7 +232,14 @@ Configure whether and how this observation should repeat (for monitoring or camp
 
 ### Step 5: Autofocus Settings
 
-Configure how autofocus behaves during this observation:
+What this step shows depends on the telescope's autofocus mode.
+
+**A telescope in System mode** focuses by itself, between observations and every two hours during long ones. The step offers two choices:
+
+- **Autofocus during this observation:** *Default*, *Allow* or *Don't allow*. The default is no autofocus inside a fixed-time, transit or monitoring observation, and allowed in anything else; the form says which applies to yours. Choose *Don't allow* for an observation that must not be interrupted.
+- **Initial autofocus at the target:** one autofocus at the target before the first frame, in NINA's autofocus filter. Usually not needed; its time counts toward the observation.
+
+**Any other telescope:** configure how autofocus behaves during this observation:
 
 - **Use observatory defaults** (recommended) — inherits the autofocus configuration set by the observatory administrator
 - **Custom settings** — override triggers, intervals, and thresholds for this specific observation
