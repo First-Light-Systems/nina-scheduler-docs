@@ -217,7 +217,7 @@ Before every slew it starts, for an autofocus as for an observation, the plugin 
 - **The mount:** connected, not parked, not slewing, and its position steady. Some drivers do not report a park in progress, so the plugin also checks that the mount is not moving.
 - **The safety monitor:** if NINA has one selected, it must be connected and report safe.
 
-If anything is wrong, the telescope is not moved. No new work is requested while the shutter is closed, the mount is parked or it is unsafe. The panel in NINA shows why.
+If anything is wrong, the telescope is not moved. While the shutter is closed, the mount is parked or it is unsafe, the plugin asks only for calibration work that moves nothing (darks and bias) and refuses anything else. The panel in NINA shows why.
 
 **The plugin never stops the mount by itself.** Stopping a slew would also stop a park. Parking and closing remain your sequence's job and the dome's interlock.
 
@@ -266,7 +266,7 @@ If anything is wrong, the telescope is not moved. No new work is requested while
 | "Scheduled autofocus has stopped for tonight after repeated failures." | Three failures in a row. Check the history for the reasons. **Autofocus now** starts it again when the cause is fixed. |
 | System mode cannot be chosen | One of the requirements in the checklist is not met. The checklist says which. |
 | The telescope uses other settings than the saved ones | It gets the new settings when it reconnects. |
-| The NINA panel says no work is requested | The shutter is closed, the mount parked, the safety monitor unsafe, or a selected dome or safety monitor is not connected. |
+| The NINA panel says only calibration is asked for, or no work at all | The shutter is closed, the mount parked, the safety monitor unsafe, or a selected dome or safety monitor is not connected: only darks and bias are taken then. Under real-time control or with operations switched off, nothing is asked for. |
 | Autofocus runs twice | Your NINA sequence still has its own autofocus triggers or steps. Remove them. |
 
 ---

@@ -8,14 +8,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [2.33] - 2026-12-22
 
-DATE_ENTRY_PLACEHOLDER
+Brings the docs up to date with what shipped from late November to December 2026 (server 4.48.3, user GUI 4.33.0, plugin 5.9.0.10). Processing (observation scripts and Applications) is enabled per account and still provisional, so it is not documented yet.
 
 ### Added
 
-- **Practical Guide — Entering Dates and Times (UTC)**: the fixed-time and repeating-series date fields accept pasted ISO 8601, US dates, Julian Dates and MJDs, show a UTC / JD / local-time confirmation, and refuse dates outside 2000–2099 (a Julian Date typed as a calendar date).
+- **Home — What's New in v2.29–v2.33**: the December changes in one list; header versions updated.
+- **Autofocus Guide / Creating Observations — autofocus choices per observation**: for a telescope in System mode, *Autofocus during this observation* (Default / Allow / Don't allow) and *Initial autofocus at the target* (#1925).
+- **Observatory Administration — Observatory Shutdown and Resume**: who can use it, the required reason, how long it lasts, what the telescope does (the **Asterism Shutdown** condition), history events (#1891).
+- **Observatory Administration — Admin Control Center**: Own / Can Access lists, the Organizations pane (Type column and filter, Organization Access Tree), Observation Analytics computed for what you administer, including deleted observations' work (#1730, #1796, #1797, #1834, #1837).
+- **Plugin Setup — Seestar Smart Telescopes**: Seestar equipment (S30 Pro Telephoto and Wide Angle, 1 ms minimum exposure) and the Seestar Support items: Bluetooth Discovery, Bluetooth Device Seen, SwitchBot Press, Alpaca Server Reachable, Alpaca Device Responding (#1744, #1844, #1895, #1910, #1920).
+- **Plugin Setup — Other Asterism Sequencer Items**: Log to Asterism (formerly Log to Observatory), Signal Observatory State and their **Send** setting, Asterism Shutdown, Asterism Device Connected.
+- **Organizations — Virtual Telescope Networks** (#1739) and **What ownership by an organization gives** (#1717).
+- **Creating Observations**: Skipped-window warning after saving (#1722), Selecting Several Observations, Long Observation Logs (#1827), Deleting Observations (#1733, #1734, #1738, #1840).
+- **File Browser — Advanced Search** (#1831) and **Star Lists** (#1772, #1803).
+- **Asterism Assistant — Adding Files to Your Message** (#1744).
+- **Practical Guide — Entering Dates and Times (UTC)**: the fixed-time and repeating-series date fields accept pasted ISO 8601, US dates, Julian Dates and MJDs, show a UTC / JD / local-time confirmation, and refuse dates outside 2000–2099 (#1858, #1871).
 
 ### Changed
 
+- **Autofocus Guide**: the autofocus night changes at local solar noon, from the observatory's longitude (#1911); while the telescope may not move, only calibration that moves nothing is asked for (#1916).
+- **Calibration Guide**: darks and bias while the telescope may not move, what "needed" means for the Flats Needed condition (#1916), the 100 ADU calibration pedestal and refused calibrations (#1766, #1769).
+- **Observation Files**: refused frames come into the ZIP raw as `_UNCALIBRATED` instead of aborting it; the pedestal note; deleting from the detail page (#1766, #1769, #1840).
+- **Observatory Administration — Observatory History**: kept permanently; names, emails and IP addresses shown only to managers; shutdown event types (#1838, #1904).
+- **Organizations / Collaboration**: ownership confers control, not inherited access; Transfer Ownership to a person or an organization (#1717); **Show member orgs** switch.
+- **Creating Observations — My Observations Page**: Show menu, Created and Size columns, storage totals; a series waiting for its next run can be canceled (#1738).
+- **User Profile — Account Statistics**: storage used (#1734).
+- **Troubleshooting — Observation Failed Immediately or Mid-Run**: no images captured, missing NINA image folder, first refused exposure (#1750).
+- **Practical Guide — Rise to Set**: pick the **Observation Night** at the observatory; the Review step shows the window in UTC (#1874).
 - **Repetitive Observations — Start / End Date & Time**: point to the accepted paste formats.
 
 ---

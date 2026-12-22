@@ -27,6 +27,10 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
     - Per-observation overrides — [Creating Observations](CREATING_OBSERVATIONS.md)
     - Temperature-based trigger — [Autofocus Guide](AUTOFOCUS_GUIDE.md#trigger-types)
     - Time-based trigger — [Autofocus Guide](AUTOFOCUS_GUIDE.md#trigger-types)
+- **Advanced Search** — [File Browser](FILE_BROWSER.md#advanced-search)
+- **Alpaca Server Reachable / Alpaca Device Responding** — [Plugin Setup](PLUGIN_SETUP.md#seestar-support-items)
+- **Asterism Shutdown** (condition) — [Observatory Administration](OBSERVATORY_ADMINISTRATION.md#observatory-shutdown-and-resume), [Plugin Setup](PLUGIN_SETUP.md#other-asterism-sequencer-items)
+- **Autofocus during this observation** — [Creating Observations](CREATING_OBSERVATIONS.md#step-5-autofocus-settings), [Autofocus Guide](AUTOFOCUS_GUIDE.md#which-observations-it-interrupts)
 
 ## B
 
@@ -35,6 +39,8 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Binning** — [Creating Observations](CREATING_OBSERVATIONS.md), [Target Library](TARGET_LIBRARY.md)
 - **Bit depth** (12-bit vs 16-bit) — [Calibration Guide](CALIBRATION_GUIDE.md#cameras-with-internal-stacking-and-12-bit-adcs)
 - **Buffer time** — [Practical Guide](PRACTICAL_GUIDE.md), [Scheduler Features](SCHEDULER_FEATURES.md#priority-system)
+- **Bluetooth Discovery / Bluetooth Device Seen** — [Plugin Setup](PLUGIN_SETUP.md#seestar-support-items)
+- **Bulk delete** (observations) — [Creating Observations](CREATING_OBSERVATIONS.md#deleting-observations)
 
 ## C
 
@@ -53,6 +59,8 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Constraints** — [Creating Observations](CREATING_OBSERVATIONS.md), [Target Library](TARGET_LIBRARY.md), [Troubleshooting](TROUBLESHOOTING.md)
 - **Coordinate lookup** — [Creating Observations](CREATING_OBSERVATIONS.md), [Target Library](TARGET_LIBRARY.md)
 - **CSV import** — [Target Library](TARGET_LIBRARY.md#csv-import)
+- **CALPED** (calibration pedestal) — [Observation Files](OBSERVATION_FILES.md#download-as-zip-archive), [Calibration Guide](CALIBRATION_GUIDE.md)
+- **Control Center** (Own / Can Access, access tree) — [Observatory Administration](OBSERVATORY_ADMINISTRATION.md#admin-control-center)
 
 ## D
 
@@ -61,6 +69,8 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Dispatch scheduling** — [Scheduler Features](SCHEDULER_FEATURES.md#dispatch-scheduling), [Observatory Administration](OBSERVATORY_ADMINISTRATION.md)
 - **Dithering** — [Guiding Guide](GUIDING_GUIDE.md), [Target Library](TARGET_LIBRARY.md)
 - **Dropbox** — [External Storage](EXTERNAL_STORAGE.md)
+- **Dates and times (UTC)**, pasting ISO / JD / MJD — [Practical Guide](PRACTICAL_GUIDE.md#entering-dates-and-times-utc)
+- **Deleting observations** — [Creating Observations](CREATING_OBSERVATIONS.md#deleting-observations)
 
 ## E
 
@@ -115,6 +125,7 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Individual frame** — [Calibration Guide](CALIBRATION_GUIDE.md#individual-frames-tab), [Calibration Administration](CALIBRATION_ADMINISTRATION.md)
 - **Ingress/egress** (transit) — [Exoplanet Transits](EXOPLANET_TRANSITS.md), [Practical Guide](PRACTICAL_GUIDE.md), [Scheduler Features](SCHEDULER_FEATURES.md)
 - **Internal stacking** (camera) — [Calibration Guide](CALIBRATION_GUIDE.md#cameras-with-internal-stacking-and-12-bit-adcs)
+- **Initial autofocus at the target** — [Creating Observations](CREATING_OBSERVATIONS.md#step-5-autofocus-settings)
 
 ## J
 
@@ -126,6 +137,8 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Library target** — [Target Library](TARGET_LIBRARY.md), [Overview](OVERVIEW.md)
 - **Log analysis** — [Log Analysis Guide](LOG_ANALYSIS_GUIDE.md), [Overview](OVERVIEW.md)
 - **Log retention** — [Log Analysis Guide](LOG_ANALYSIS_GUIDE.md#log-retention)
+- **Log to Asterism** (formerly Log to Observatory) — [Plugin Setup](PLUGIN_SETUP.md#other-asterism-sequencer-items)
+- **Long observation logs** — [Creating Observations](CREATING_OBSERVATIONS.md#long-observation-logs)
 
 ## M
 
@@ -140,6 +153,7 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **MongoDB** — [Server Architecture](SERVER_ARCHITECTURE.md)
 - **Moon separation** — [Creating Observations](CREATING_OBSERVATIONS.md), [Scheduler Features](SCHEDULER_FEATURES.md)
 - **Multi-target observation** — [Creating Observations](CREATING_OBSERVATIONS.md), [Practical Guide](PRACTICAL_GUIDE.md)
+- **Multi-select** (observations) — [Creating Observations](CREATING_OBSERVATIONS.md#selecting-several-observations)
 
 ## N
 
@@ -166,6 +180,8 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Organizations** — [Organizations](ORGANIZATIONS.md), [Projects Guide](PROJECTS_GUIDE.md)
     - Moving under a parent — [Organizations](ORGANIZATIONS.md#moving-an-organization-under-a-parent)
     - Viewing members' observations — [Organizations](ORGANIZATIONS.md#viewing-members-observations)
+- **Observation Night** (rise to set) — [Practical Guide](PRACTICAL_GUIDE.md#rise-to-set)
+- **Ownership** (organizations) — [Organizations](ORGANIZATIONS.md#what-ownership-by-an-organization-gives)
 
 ## P
 
@@ -218,6 +234,12 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Status** — see [Observation lifecycle](#o)
 - **Support requests** — [Contact Support](CONTACT_SUPPORT.md), [Troubleshooting](TROUBLESHOOTING.md)
 - **Suspend** — see [Resume/suspend](#r)
+- **Seestar** — [Plugin Setup](PLUGIN_SETUP.md#seestar-smart-telescopes)
+- **Shutdown and Resume** (observatory) — [Observatory Administration](OBSERVATORY_ADMINISTRATION.md#observatory-shutdown-and-resume)
+- **Skipped-window warning** — [Creating Observations](CREATING_OBSERVATIONS.md#skipped-window-warning-after-saving)
+- **Star lists** (`.star`) — [File Browser](FILE_BROWSER.md#star-lists)
+- **Storage used** — [User Profile](USER_PROFILE.md#account-statistics), [Creating Observations](CREATING_OBSERVATIONS.md#my-observations-page)
+- **SwitchBot Press** — [Plugin Setup](PLUGIN_SETUP.md#seestar-support-items)
 
 ## T
 
@@ -229,6 +251,7 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Time-based observation** — [Scheduler Features](SCHEDULER_FEATURES.md), [Creating Observations](CREATING_OBSERVATIONS.md)
 - **Troubleshooting** — [Troubleshooting](TROUBLESHOOTING.md)
 - **Twilight** — [Calibration Guide](CALIBRATION_GUIDE.md#sky-mode), [Scheduler Features](SCHEDULER_FEATURES.md)
+- **Transfer ownership** (organization) — [Organizations](ORGANIZATIONS.md#transferring-ownership)
 
 ## U
 
@@ -238,6 +261,7 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 ## V
 
 - **Vignetting** — [Calibration Guide](CALIBRATION_GUIDE.md#what-is-image-calibration)
+- **Virtual Telescope Network** — [Organizations](ORGANIZATIONS.md#virtual-telescope-networks)
 
 ## W
 

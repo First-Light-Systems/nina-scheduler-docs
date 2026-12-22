@@ -1,7 +1,7 @@
 # Asterism Documentation
 
-**Documentation Version**: 2.29 | **Last Updated**: November 2026
-**Server v4.19.2 | User GUI v4.8.3 | Plugin v5.8.4.0**
+**Documentation Version**: 2.33 | **Last Updated**: December 2026
+**Server v4.48.3 | User GUI v4.33.0 | Plugin v5.9.0.10**
 
 Welcome to the Asterism documentation. This system provides automated multi-observatory observation scheduling and coordination for observatories using NINA — from educational programs and remote hosting facilities to professional research networks.
 
@@ -54,6 +54,41 @@ If you're managing organizations, users, or the system:
 2. **[Observatory Administration](OBSERVATORY_ADMINISTRATION.md)** - Member permissions and observatory controls
 3. **[Calibration Administration](CALIBRATION_ADMINISTRATION.md)** - Manage calibration frames and settings
 4. **[Log Analysis](LOG_ANALYSIS_GUIDE.md)** - AI-powered log diagnostics
+
+## What's New in v2.29–v2.33 (December 2026)
+
+**Telescopes**
+
+- **[System autofocus](AUTOFOCUS_GUIDE.md#system-autofocus)** — the telescope keeps itself in focus: at the start of the night, on a schedule between observations and every two hours during long ones, with [safety checks](AUTOFOCUS_GUIDE.md#safety-features) before every move; the observatory page has an [Autofocus card](AUTOFOCUS_GUIDE.md#the-autofocus-card) with the last result, FWHM, history and **Autofocus now**
+- **[Autofocus choices per observation](CREATING_OBSERVATIONS.md#step-5-autofocus-settings)** — for a telescope in System mode, allow or forbid autofocus during an observation, or ask for one at the target before the first frame
+- **[Observatory Shutdown and Resume](OBSERVATORY_ADMINISTRATION.md#observatory-shutdown-and-resume)** — stand an observatory down from the web page, with a reason, for tonight or until you resume it
+- **[Seestar smart telescopes](PLUGIN_SETUP.md#seestar-smart-telescopes)** — run Seestars through NINA, including both S30 Pro cameras, with [Bluetooth, SwitchBot and Alpaca items](PLUGIN_SETUP.md#seestar-support-items) that power them on and recover them; [Log to Asterism](PLUGIN_SETUP.md#other-asterism-sequencer-items) gains a **Send** setting
+- **[Darks with the shutter closed](CALIBRATION_GUIDE.md#dark-and-bias-frames)** — darks and bias are still taken while the telescope may not move, and **Flats Needed** says "needed" only while frames remain to capture
+- **[Readout modes](CALIBRATION_ADMINISTRATION.md#per-camera-settings)** — a Default and a Flat Readout Mode per camera, so flats taken in one mode calibrate frames taken in any mode
+
+**Observations**
+
+- **[Entering dates and times (UTC)](PRACTICAL_GUIDE.md#entering-dates-and-times-utc)** — paste ISO 8601, US dates, Julian Dates or MJDs into the date fields, with a UTC / JD / local-time confirmation; rise-to-set picks the **Observation Night** at the observatory
+- **[Skipped-window warning](CREATING_OBSERVATIONS.md#skipped-window-warning-after-saving)** — after saving, a fixed-time observation warns if the Moon or missing dark time means the scheduler will skip it
+- **[Manage many observations at once](CREATING_OBSERVATIONS.md#my-observations-page)** — list oldest, newest or largest first, with sizes and storage totals, multi-select, and a safer [bulk delete](CREATING_OBSERVATIONS.md#deleting-observations); series waiting for their next run can be canceled
+- **[Long observation logs](CREATING_OBSERVATIONS.md#long-observation-logs)** — entry numbers, 5,000 events at a time, **Load older** and **Go to entry #**
+- **[ZTF object IDs](CREATING_OBSERVATIONS.md#target-name-lookup)** — names like `ZTF26acmrrhr` resolve in the target lookup
+
+**Files and data**
+
+- **[Advanced Search](FILE_BROWSER.md#advanced-search)** — find images by metadata and any FITS header, then download the matches as a ZIP
+- **[Star lists](FILE_BROWSER.md#star-lists)** — `.star` files are listed with their frames and open in the browser as a searchable tree or table
+- **[Calibrated output](OBSERVATION_FILES.md#download-as-zip-archive)** — calibrated files carry a 100 ADU pedestal (`CALPED`), and a frame that cannot be calibrated comes in raw instead of stopping the download
+- **[Storage used](USER_PROFILE.md#account-statistics)** — your Profile shows how much storage your observations occupy
+- **[Clear failure when no images are captured](TROUBLESHOOTING.md#observation-failed-immediately-or-mid-run)** — such a run now fails and says why
+
+**Organizations and administration**
+
+- **[Ownership gives control, not nesting](ORGANIZATIONS.md#what-ownership-by-an-organization-gives)** — and an organization can now be [transferred to an organization](ORGANIZATIONS.md#transferring-ownership)
+- **[Virtual Telescope Networks](ORGANIZATIONS.md#virtual-telescope-networks)** — a new organization type with a network world map, an organization picker at login and grouped observatory pickers
+- **[Admin Control Center](OBSERVATORY_ADMINISTRATION.md#admin-control-center)** — Own / Can Access lists, the organization access tree, and analytics computed for what you administer
+- **[Permanent, private history](OBSERVATORY_ADMINISTRATION.md#observatory-history)** — observatory history no longer expires, and only managers see people's names, emails and IP addresses
+- **[Notifications — Observatory events](NOTIFICATIONS.md#observatory-events)** and **[dropping files onto the Assistant](ASTERISM_ASSISTANT.md#adding-files-to-your-message)** are new
 
 ## What's New in v2.28 (November 2026)
 

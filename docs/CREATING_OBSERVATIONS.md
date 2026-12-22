@@ -1,6 +1,6 @@
 # Creating and Managing Observations
 
-**Document Version**: 1.8 | **Last Updated**: November 2026
+**Document Version**: 1.9 | **Last Updated**: December 2026
 
 > **What's New in v1.4** (March 2026):
 > - Describe external storage capability
@@ -38,7 +38,19 @@ This guide covers how to create, monitor, and manage observations in Asterism.
 - The end time is optional — give one to pin an explicit window, or let Asterism size the window from your exposure plan
 - Protected buffer prevents scheduling conflicts
 - If the window would run past the observatory's astronomical dark time, the form warns you — live as you choose the window and again after saving — that the run will be cut short (the scheduler stops it at dark time). Shorten or move the window if you need the whole run in darkness.
+- See [Skipped-window warning after saving](#skipped-window-warning-after-saving) for windows the scheduler would not run at all
 - See [Exoplanet Transits](#exoplanet-transit-observations) below
+
+#### Skipped-window warning after saving
+
+When you create, edit or resubmit a fixed-time observation, Asterism checks the window the same way the scheduler will. If the scheduler would skip the whole window, a warning appears after saving:
+
+| Warning | When | What to do |
+|---------|------|------------|
+| **Moon constraint not met for this window** | The Moon breaks your moon constraint for the entire window (too close to the target, or above the horizon when the observation requires it to be down). The message gives the separation and how lit the Moon is. | Relax the moon constraint as the message suggests, or choose another night |
+| **Window is outside dark time** | The window misses dark time at this observatory on every night it touches | Check the start and end times (they are UTC) |
+
+The warning is advice only: the observation is **saved** either way. Click **Continue** on the warning to go on. After a warning on a new observation, **Submit** and **Back** are disabled, so following the advice can't create a duplicate: edit the saved observation instead.
 
 ### Rise-to-Set Observations
 
@@ -304,9 +316,26 @@ The main dashboard shows:
 View all your observations with filtering options:
 - Filter by status
 - Search by target name
-- Sort by date or priority
+- Choose how the list is arranged with the **Show** menu:
+
+| Show | What you get |
+|------|--------------|
+| **Grouped by project** (default) | Observations grouped under their projects |
+| **Oldest first** | One list across all projects, oldest first. The view for finding old data to delete. |
+| **Newest first** | One list across all projects, newest first |
+| **Largest first** | One list across all projects, by the storage each observation's images use |
+
+Each row shows when the observation was **Created** and its **Size** (the storage its images use, with the file count). Project groups and the current selection show totals too. A line above the list reads **Your storage:** with the total size and file count of your images, including any kept from deleted observations. Sizes are recalculated every few minutes, so a new upload or a delete can take a moment to show.
+
+On a very long list only part is loaded at first (for example, *Only the oldest 1,000 of 3,200 observations are loaded*).
 
 By default the page shows only observations you created. If you are an owner or administrator of an organization or project, an **Everyone I manage** switch appears above the list: turn it on to include observations by members of your organizations (and their sub-organizations) and every observation in your projects — the heading changes to **Observations I Manage**. Server administrators see an **All users** switch instead (heading **All Users' Observations**). Both are off by default.
+
+#### Selecting Several Observations
+
+Tick the checkbox on a row to select it. **Shift-click** selects a range, and the checkbox in the header selects every listed row. Only rows you can see stay selected: rows hidden by a filter, a search or a collapsed project drop out of the selection. Live observations (Assigned, In Progress, Acquisition Complete, Suspended, Paused) can't be selected; open one to cancel or delete it on its own.
+
+While rows are selected, a bar at the bottom of the page shows their total size and offers **Move to Project (N)**, **Delete Selected (N)** and **Clear**. See [Deleting Observations](#deleting-observations).
 
 ### Real-Time Updates
 
@@ -350,6 +379,18 @@ Each event includes a **severity level** (DEBUG, INFO, WARNING, ERROR, or CRITIC
 
 **Hardware state snapshots:** Key events (such as execution-state changes, completed exposures, observation completion, and detected issues) carry a snapshot of the observatory's equipment at that moment — mount position and tracking, camera temperature/cooling and binning/gain, focuser position, filter, dome and shutter status, weather readings, and guider RMS. Expand one of these events to see the captured hardware state, which is invaluable for understanding what the equipment was doing when something went wrong.
 
+#### Long Observation Logs
+
+Every event has an entry number in the **#** column: #1 is the first event of the observation. A long night can produce more than ten thousand events, so the log loads **5,000 at a time**, newest first, and a line above the table says which entries are loaded (for example, *Showing entries #6,631–#11,630 of 11,630*).
+
+| Control | What it does |
+|---------|--------------|
+| **Load N older** | Adds the next 5,000 older events |
+| **Back to newest** | Returns to the newest events |
+| **Go to entry #** | Type an entry number and click **Go**. If the entry isn't loaded, the log loads the events around it, turns to its page and highlights it (or the nearest entry your filters show). |
+
+**Export** saves the loaded events with the current event-type and severity filters, as text, CSV or JSON. When only part of the log is loaded, the export dialog says so: load older events first to include them. The expand icon opens the full log in a new tab.
+
 #### Timing Summary
 
 The observation detail page shows an estimated overhead breakdown including download time, dither time, and filter change time. The observation list shows actual duration for completed observations.
@@ -358,7 +399,7 @@ The observation detail page shows an estimated overhead breakdown including down
 
 #### Adding Notes
 
-You can add notes to the observation log for record-keeping. Click **Add Note** on the observation detail page to append a timestamped entry to the event log. This is useful for recording observing conditions, equipment issues, or other context that may help when reviewing the data later.
+You can add notes to the observation log for record-keeping. Click the **Add comment** icon above the log on the observation detail page to append a timestamped entry to the event log. This is useful for recording observing conditions, equipment issues, or other context that may help when reviewing the data later.
 
 #### Using Logs for Troubleshooting
 
@@ -379,6 +420,8 @@ The **Search Observations** page provides powerful filtering to find specific ob
 ### Accessing Search
 
 Navigate to **Search Observations** from the main menu, or use the search option within the My Observations page.
+
+To search individual images by their metadata and FITS headers, use the **Advanced Search** button on this page, My Observations or My Files. See [Advanced Search](FILE_BROWSER.md#advanced-search).
 
 ### Filter Criteria
 
@@ -431,13 +474,13 @@ Click any row to open the observation detail page.
 | Assigned | No | Yes | No |
 | In Progress | No | Yes | No |
 | Paused (repeating series) | Yes | Yes | No |
-| Waiting Next (repeating series) | Yes | No | No |
+| Waiting Next (repeating series) | Yes | Yes | No |
 | Suspended | Yes | No | No |
 | Failed | Yes | No | Yes |
 | Expired | Yes | No | No |
 | Completed, Partially Completed, Aborted, Cancelled | No | No | Yes |
 
-Editing is allowed while an observation is waiting or halted, and refused while it is assigned or executing (NINA may already be acquiring it). The observation detail page shows **Edit** whenever editing is allowed, even on statuses such as Failed or Suspended where **Cancel** isn't offered. Saving an edit doesn't change the status, so a Failed or Expired observation isn't re-queued by editing it — edit it, then [resubmit](#resubmitting-an-observation) it to run again. Observations can be deleted from the observation list.
+Editing is allowed while an observation is waiting or halted, and refused while it is assigned or executing (NINA may already be acquiring it). The observation detail page shows **Edit** whenever editing is allowed, even on statuses such as Failed or Suspended where **Cancel** isn't offered. Saving an edit doesn't change the status, so a Failed or Expired observation isn't re-queued by editing it — edit it, then [resubmit](#resubmitting-an-observation) it to run again. To remove an observation, see [Deleting Observations](#deleting-observations).
 
 ### How to Edit
 
@@ -452,6 +495,23 @@ For observations in progress:
 1. Click **Cancel** on the observation
 2. Current exposure will complete
 3. Status changes to "Cancelled"
+
+A repeating series that is **Waiting Next** (between runs, or before its first run) can be canceled too, from its detail page or the observation list. Nothing is running, so it is simply canceled and no further runs are dispatched.
+
+### Deleting Observations
+
+You can delete an observation from its **detail page** (the **Delete** button, also in the floating detail window) or from **My Observations** (one row, or several with [Delete Selected](#selecting-several-observations)). This includes a repeating series that is Waiting Next. The detail page offers no **Delete** while an observation is running (In Progress or Acquisition Complete): cancel it first.
+
+The confirmation dialog offers **Also delete the associated image files**. Left unchecked, the images are kept in [My Files](FILE_BROWSER.md); checked, they are permanently removed and the button reads **Delete + images**. See [Deleting an Observation and Its Images](OBSERVATION_FILES.md#deleting-an-observation-and-its-images).
+
+When you delete several observations at once from My Observations:
+
+- **The dialog shows what goes.** It gives the number and size of the image files. With images included, it first checks whose images they are and waits for that check: it warns when the selection includes **other people's images** (by name and count), **calibration frames** (those in the calibration library stay there), or records of files now stored only at an external destination.
+- **Some observations are refused**, and the result lists why: live observations, an observation whose telescope still has images to upload, and (with images included) one whose images are still being uploaded, processed or delivered. Refused observations stay selected, so you can try again later.
+- **An observation is kept if its files could not be removed.** If removing its images fails partway, the observation is not deleted and the result says so; files already removed stay removed.
+- A progress line shows how far the delete has got, and the result reports how many observations and files were deleted and how much storage will be freed over the next few minutes.
+
+A deleted observation disappears from your lists, and deleting can't be undone. Asterism keeps a record of the run for usage history.
 
 ### Resubmitting an Observation
 
