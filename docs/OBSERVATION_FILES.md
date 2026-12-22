@@ -1,6 +1,6 @@
 # Observation Files
 
-**Document Version**: 1.5 | **Last Updated**: November 2026
+**Document Version**: 1.6 | **Last Updated**: December 2026
 
 This guide explains how to view, browse, and download observation files (FITS images) from Asterism.
 
@@ -39,6 +39,8 @@ Files are displayed in a grid view showing:
 - **File size**
 - **Calibration status chip** — **Cal**, **Cal Ready**, **Cal · stale**, or **No Cal** (see [Calibration Status](CALIBRATION_GUIDE.md#calibration-status-in-the-file-browser))
 - **External storage delivery chip** — whether the file reached your external storage, for observations that use it (see [Delivery chips](EXTERNAL_STORAGE.md#delivery-chips-on-files))
+
+A frame's **star list** (`.star` file), when it has one, is listed beside it. Click **View star list** to read it in the browser; see [Star Lists](FILE_BROWSER.md#star-lists).
 
 ### Frames Still Uploading
 
@@ -257,11 +259,11 @@ Instead of downloading everything, you can download just a subset of an observat
 
 - **File name**: `<target>_<date>.zip`, or `<target>_<date>_calibrated.zip` for the calibrated version
 - **Contents**: the observation's FITS frames in exposure order, plus a small `MANIFEST.json` describing the download
-- **Calibrated zip**: each frame is calibrated where matching masters exist; a frame without masters is included **raw**, with `_UNCALIBRATED` added to its name so you can tell which ones they are
+- **Calibrated zip**: each frame is calibrated where matching masters exist. A frame without masters, or one whose calibration is refused (for example because the matched dark is brighter than the image), is included **raw**, with `_UNCALIBRATED` added to its name so you can tell which ones they are. `MANIFEST.json` records the reason for each.
 - **Size limit**: up to **500 files** or **20 GiB** per ZIP. Above that, the zip buttons are disabled — use [Push Externally](#push-to-external-storage) (or the folder download) instead
 
 !!! warning "A failed ZIP is incomplete, never silently short"
-    If any frame can't be read or calibrated while the ZIP is streaming, the download is **aborted** — your browser reports it as failed or incomplete — rather than finishing with frames missing. Just retry it.
+    A refused calibration no longer stops the download: that frame is included raw as `_UNCALIBRATED`. Only if a frame can't be read, or its calibration breaks for some other reason, is the download **aborted** (your browser reports it as failed or incomplete) rather than finishing with frames missing. Just retry it.
 
 ### Download Calibrated
 
@@ -276,6 +278,9 @@ If no matching masters are available, the "Download Calibrated" option is grayed
 
 Calibration frames themselves (darks, flats, bias) are never calibrated, so they don't offer **Download Calibrated** or show a Cal Ready chip.
 
+!!! note "Calibrated files carry a 100 ADU pedestal"
+    Calibrated frames have **100 ADU added** after calibration, recorded in the header as `CALPED = 100` with a HISTORY line. Without it, the darkest half of a near-zero sky background would be clipped to 0, which biases photometry. Subtract `CALPED` for zero-based values. Calibrated files made before the pedestal was introduced (late November 2026) have none, so they are 100 ADU lower than newer ones: check `CALPED` before stacking or comparing old and new calibrated files. Differential photometry with a local sky annulus is unaffected.
+
 In the **file grid**, frames with matching masters also show a green flask icon button for quick calibrated downloads.
 
 ### Push to External Storage
@@ -286,12 +291,14 @@ Alongside downloading, a **Push Externally** button copies this observation's fi
 
 ## Deleting an Observation and Its Images
 
-When you delete an observation from **My Observations** — one at a time, or several at once with multi-select — the confirmation dialog offers a checkbox:
+When you delete an observation — from its detail page, or from **My Observations** one at a time or several at once — the confirmation dialog offers a checkbox:
 
 > **Also delete the associated image files (frees storage; cannot be undone)**
 
 - **Left unchecked** (the default), only the observation record is removed; its captured images are **kept** and remain in [My Files](FILE_BROWSER.md), flagged as belonging to a deleted observation.
 - **Checked**, the observation's frames, previews, and thumbnails are **permanently deleted from the server** and that storage is reclaimed — the confirm button then reads **Delete + images**.
+
+The dialog gives the number and size of the image files. When you delete several observations with their images, it first checks whose images they are and warns if the selection includes **other people's images**, **calibration frames** (those in the calibration library stay there) or records of files stored only at an external destination; **Delete + images** waits for that check. If an observation's images can't all be removed, that observation is **kept** and the result says so. For which observations can be deleted together, see [Deleting Observations](CREATING_OBSERVATIONS.md#deleting-observations).
 
 Deletion is irreversible. Note that only server-stored copies are removed; any copies already sent to [external storage](EXTERNAL_STORAGE.md) are not affected.
 

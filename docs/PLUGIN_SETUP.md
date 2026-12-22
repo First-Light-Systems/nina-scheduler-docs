@@ -1,7 +1,7 @@
 # NINA Plugin Setup Guide
 
-**Document Version**: 2.0 | **Last Updated**: November 2026
-**Plugin Version**: v5.8.4.0
+**Document Version**: 2.1 | **Last Updated**: December 2026
+**Plugin Version**: v5.9.0.10
 
 > **What's New in v1.7** (June 2026):
 > - **Rebranded to Asterism** — the plugin's displayed name in NINA is now **Asterism** (formerly "Science Scheduler"). Your existing install, settings, and the `ScienceScheduler` plugin folder are unaffected — only the display name changed.
@@ -387,6 +387,27 @@ Sequential Container   [Darks Needed + a time condition]    ← dusk or dawn dar
 
 Always give a **dark block** a time condition as well as Darks Needed, and give a **Sky-mode flat block** a Sun Altitude (and, if you have one, Loop While Safe) condition — these are what end the block when your twilight window closes. Asterism Darks captures a set only when the camera's live temperature matches it, and **skips any set whose readout mode the camera doesn't offer** rather than capturing at the wrong mode. Making the camera dark (cover, roof, opaque filter) is your sequence's job. See the [Calibration Guide](CALIBRATION_GUIDE.md#capturing-darks-in-a-sequence) for full details.
 
+### Other Asterism Sequencer Items
+
+The **Asterism** category also has these general-purpose items:
+
+| Item | Type | Purpose and settings |
+|------|------|----------------------|
+| **Log to Asterism** | Instruction | Sends a message (up to 500 characters) to the observatory's **Observatory History** and live **Event Log**, with a severity of **Info**, **Warning** or **Error**. Formerly named *Log to Observatory*. |
+| **Signal Observatory State** | Instruction | Reports an [operational state](#operational-state) to the server: **Dusk Startup**, **Dusk Cooldown**, **Ready**, **Weather Hold**, **Shutdown** or **Error**. The state appears live in the Operations view header. |
+| **Asterism Shutdown** | Condition | Loops **Until** or **While** the server has commanded the observatory to shut down: use it to stop the observing work when an admin shuts the observatory down, and to wait for the resume. See [Observatory Shutdown and Resume](OBSERVATORY_ADMINISTRATION.md#observatory-shutdown-and-resume). |
+| **Asterism Device Connected** | Condition | Loops **Until** (default) or **While** a chosen NINA device reports connected: Camera, Mount, Filter Wheel, Focuser, Guider, Dome, Safety Monitor, Rotator, Switch, Flat Device or Weather. It watches in the background and cuts the running instruction short (for example a Wait) as soon as the answer changes. |
+
+Both instructions have a **Send** setting, useful inside a loop:
+
+| Send | Behavior |
+|------|----------|
+| **Every time** | Sends on every run (the default; sequences saved before this setting existed load with it) |
+| **Once** | Sends on the first run only, until NINA restarts or the sequence is reloaded |
+| **At most every** *N* **min** | Skips repeats within *N* minutes (1 to 1440, default 10) |
+
+In a **Log to Asterism** message, `{SwitchBot}` and `{Seestar}` are replaced by the Bluetooth addresses set in the plugin options (see [Seestar Smart Telescopes](#seestar-smart-telescopes)), and any other `{Name}` by the value of the Sequencer Powerups variable of that name, for example `{SeestarIP}`.
+
 ### Telemetry and Equipment Reporting
 
 The plugin automatically reports telemetry data to the server, including:
@@ -433,6 +454,67 @@ Shutdown (your standard shutdown sequence)
   ├── Warm Camera
   └── Disconnect Equipment
 ```
+
+---
+
+## Seestar Smart Telescopes
+
+Asterism runs ZWO Seestar smart telescopes through NINA. NINA connects to the Seestar's built-in ASCOM Alpaca server (port 32323), and the Asterism plugin adds sequencer items for powering the Seestar and recovering from its connection problems.
+
+### Seestar equipment
+
+- **Cameras have no cooler.** Leave **Cool Camera** out of a Seestar sequence.
+- **Minimum exposure.** A Seestar camera that reports a minimum exposure as short as 1 ms is accepted when the plugin connects. Observation exposures still start at 0.1 s.
+- **Seestar S30 Pro: two cameras.** The S30 Pro has a **Telephoto** and a **Wide Angle** camera on one mount. The plugin pairs each camera with its focuser automatically, from the Alpaca device names; no setup is needed. Other Seestar models run as single-camera observatories.
+
+On an S30 Pro:
+
+| | Telephoto | Wide Angle |
+|---|---|---|
+| Filters | The filter wheel (**Dark**, **IR**, **LP**); **Dark** is for calibration only | A fixed **IR-cut** filter and no filter wheel. While the Wide Angle camera is active the filter wheel is disconnected, and its frames are recorded with `FILTER = IR-cut` |
+| Centering and autofocus | Run on this camera | Uses the Telephoto's pointing and its own last focus position |
+| Default | Observations start and end on the Telephoto | |
+
+The Operations view and the observatory page show a **Camera** card and a **Focuser** card for each camera; the one NINA has connected carries the live data. In a real-time session (see [Direct Control Windows](OBSERVATORY_ADMINISTRATION.md#direct-control-windows)), the controller's **Camera** section shows the active camera and switches to the other with **Switch** (the Filter section then shows the fixed filter).
+
+### Seestar Support items
+
+These are in the **Asterism (Seestar Support)** category of the sequencer palette. The Bluetooth items use the Bluetooth LE radio of the NINA PC.
+
+| Item | Type | Purpose and settings |
+|------|------|----------------------|
+| **Bluetooth Discovery** | Instruction | Scans for Bluetooth LE devices for **Scan for** *N* seconds (1 to 60, default 10) and lists each one's address, signal, kind (SwitchBot or Seestar), battery and name. Use it to find your Bot's and Seestar's addresses. Fails if Bluetooth is unavailable. |
+| **Bluetooth Device Seen** | Condition | Loops **Until** (default) or **While** a matching device is in range. **seen** takes name prefixes and/or addresses, comma-separated (empty = any device); **Kind** is Any, SwitchBot or Seestar; **Min** is the minimum signal in dBm (default -100). It decides from the latest stored scan alone, whether from Bluetooth Discovery or an earlier check. It scans again only when that scan is older than **Reuse scans ≤** *N* **s** (default 60); 0 scans on every pass. A failed scan ends the loop. |
+| **SwitchBot Press** | Instruction | Sends a command to a SwitchBot Bot, for example one mounted on the Seestar's power button. **Bot** is the Bot's address (default `{SwitchBot}`); the action is **Press**, or **On** / **Off** for a Bot in switch mode. **Password** is needed only if one is set in the SwitchBot app, and is saved in the sequence file. **Timeout** is 5 to 60 s (default 15). **Dry run** logs the command without sending it. Fails if the Bot can't be reached or doesn't answer OK. |
+| **Alpaca Server Reachable** | Condition | Loops **Until** (default) or **While** an ASCOM Alpaca server answers, for example until the Seestar has finished booting. **reachable** is `host` or `host:port`; empty means the Seestar of NINA's telescope. **Timeout** is 1 to 30 s (default 3). Checked once per loop pass; a server that can't be resolved ends the loop. |
+| **Alpaca Device Responding** | Condition | Loops **While** (default) or **Until** one Alpaca device answers a live property read. It catches a Seestar whose server still answers while the device driver has stopped responding, which otherwise makes NINA appear hung. Choose the device type and **#** (0 for the first), the **property** to read (default `connected`; a property such as `siderealtime` tests the link to the scope more thoroughly), the **server** (as above), the **timeout** (1 to 30 s, default 3), and how many **fails in a row** count as dropped (1 to 10, default 2). It probes in the background and interrupts the running instruction as soon as the device drops. |
+
+**Device names and variables.** Set the Bot's and the Seestar's Bluetooth addresses once in **Options → Plugins → Asterism → Bluetooth** (**SwitchBot address**, **Seestar address**); sequence items can then name them as `{SwitchBot}` and `{Seestar}`, so one sequence works at every observatory. In the Bluetooth and Alpaca items, any other `{Name}` is the value of the Sequencer Powerups variable or constant of that name, for example `{SeestarIP}`. A missing setting or variable ends a Bluetooth Device Seen loop.
+
+**SwitchBot safety limit.** Commands to one Bot are sent at least 5 seconds apart, and at most 3 commands per Bot per minute; more are refused without being sent, so a sequence that loops by mistake can't keep toggling a power button.
+
+**Power loops.** A Seestar that is switched off disappears from Bluetooth. A loop that presses the power button until the Seestar appears (or disappears) must see a fresh scan on each pass, so set **Reuse scans ≤ 0 s** on its Bluetooth Device Seen condition. With the default 60 s it can reuse an old result and press again.
+
+A typical Seestar layout:
+
+```
+Sequential Container   [Bluetooth Device Seen: Until {Seestar}, Reuse scans ≤ 0 s]   ← power on
+├── SwitchBot Press   ({SwitchBot}, Press)
+└── Wait for Time Span
+
+Sequential Container   [Alpaca Server Reachable: Until]          ← wait for boot
+└── Wait for Time Span
+
+Connect All Equipment
+
+Sequential Container   [Asterism Device Connected: Until Camera]  ← wait for the camera
+└── Wait for Time Span
+
+Sequential Container   [Alpaca Device Responding: While Telescope]
+└── Asterism Container
+```
+
+As with any observatory, your sequence remains responsible for safety (see [Safety and Responsibility](#important-safety-and-responsibility)).
 
 ---
 

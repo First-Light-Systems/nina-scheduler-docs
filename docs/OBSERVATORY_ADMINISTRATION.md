@@ -1,7 +1,12 @@
 # Observatory Administration
 
-**Document Version**: 2.11 | **Last Updated**: November 2026
+**Document Version**: 2.12 | **Last Updated**: December 2026
 
+> **What's New in v2.12** (December 2026):
+> - **Observatory Shutdown / Resume** — stand an observatory down remotely, for tonight or indefinitely, with a required reason
+> - **Admin Control Center** — Own / Can Access selector on the Observatories and Projects lists, organization Type column and filter, organization access tree, and Analytics computed on the server for what you administer
+> - **Observatory History** is now kept permanently; people's names, emails and IP addresses are shown only to the observatory's managers
+>
 > **What's New in v2.11** (November 2026):
 > - **Direct Control Windows** — observers book short windows to drive a Remote Control-enabled observatory themselves
 > - **Schedule Analytics** — now shows every observatory you can access, read-only where you can't administer it
@@ -308,6 +313,63 @@ The Operations state is useful during weather holds or equipment issues when you
 
 Dispatching changes take effect immediately and the status is visible to all users viewing the observatory.
 
+## Observatory Shutdown and Resume
+
+**Shutdown** stands a running observatory down from Asterism: for maintenance, unsafe conditions, or any other reason to stop it remotely. The server keeps the shutdown until it is resumed (or its timer runs out) and sends it to the plugin, including again after the plugin reconnects.
+
+**Who can use it:** the observatory's owner, members with `can_admin`, and server admins.
+
+### Shutting Down an Observatory
+
+Start a shutdown from either of these:
+
+| Where | Control |
+|-------|---------|
+| Observatory detail page | **Shut down** button in the header action row |
+| Operations View, **Observatory** tab | **Shut down observatory** button under the observatory name |
+
+In the admin Control Center's **Observatories** pane, a shut-down observatory shows a warning icon on its row (see [Resuming](#resuming)).
+
+The **Shut down observatory** dialog asks two things:
+
+- **When should it come back online?** Choose **Shut down for tonight (auto-resume)** or **Shut down indefinitely (resume manually)**. An indefinite shutdown stays in effect until someone resumes it.
+- **Reason (required)**: for example "maintenance tonight" or "unsafe weather". You can't send a shutdown without one.
+
+For **Shut down for tonight**, choose when it resumes under **Resume**:
+
+| Choice | Resumes |
+|--------|---------|
+| **Until a date & time I pick** | At the date and time you enter (in your browser's local time) |
+| **Until local sunrise** | At the next sunrise at the observatory |
+| **Until astronomical dawn** | At the next astronomical dawn (Sun at −18°) at the observatory |
+| **For a number of hours** | After the number of hours you enter |
+
+Sunrise and astronomical dawn need the observatory's location to be set. A timed shutdown resumes on its own within about a minute of the chosen time.
+
+After you click **Shut down**, a message says either **Shutdown sent to the observatory**, or that the plugin is offline and will apply the shutdown when it reconnects.
+
+### What the Observatory Does
+
+The plugin interrupts the running observation and leaves the observing loop of its N.I.N.A. sequence. Asterism doesn't park the telescope or close the shutter itself: **your sequence does that**, in the instructions after the loop. Build the sequence like this:
+
+1. Put the observing work inside a loop with the **Asterism Shutdown** condition (category **Asterism**) set to **Until**: *Loop Until shutdown commanded*. It interrupts the work as soon as a shutdown arrives, even in the middle of an exposure.
+2. After that loop, put your park and close instructions.
+3. To wait for a resume, add a loop with the **Asterism Shutdown** condition set to **While**: *Loop While shutdown commanded*. It ends when the observatory is resumed.
+
+!!! warning "Plugin and sequence requirements"
+    - The plugin must be a version that supports remote shutdown. If the connected plugin doesn't, the dialog warns *"This observatory's plugin may ignore the shutdown"*: the shutdown is recorded on the server, but the plugin doesn't act on it until it's updated.
+    - If the plugin is offline, its support can't be checked. The shutdown is recorded and delivered when it reconnects.
+    - Only a sequence that uses the **Asterism Shutdown** condition stops. Others record the command but keep running.
+
+### Resuming
+
+While a shutdown is in effect, the observatory shows a **Shut down by an operator** (or **Shut down by an administrator**) banner with the reason, when it auto-resumes (or *Indefinite — stays down until resumed*), who requested it, and when. Click **Resume** on the banner or the header button, or the icon in the Control Center Observatories pane. The plugin is told at once, or when it next connects.
+
+!!! note "Shutdowns set by a server administrator"
+    A shutdown set by a server administrator shows **Shut down by an administrator** and *"Only a server administrator can clear this shutdown."* Owners and observatory admins can't resume it. A timed one still resumes on its own at its time.
+
+Each shutdown, resume and re-send is recorded in [Observatory History](#observatory-history).
+
 ## Schedule Workspace (Target Planning)
 
 The operator **Schedule** view is a target-planning workspace that shows the search tools side by side — **Exoplanet Transit Predictions**, **Deep Sky Predictions**, **Target Library**, and **Name Resolver** — each with its own criteria form and an explicit **Search** button, feeding a shared timeline below.
@@ -371,7 +433,7 @@ While an observatory is inside an active reservation:
 ### Editing and Cancelling
 
 - **Scheduled** (future) reservations can be edited (pencil icon). Once a reservation has **started**, it can no longer be edited.
-- **Active** or **scheduled** reservations can be cancelled. Cancelling asks for a **cancellation reason** and an **actual end time** (UTC, defaulting to now) — useful when a maintenance window finishes early so the scheduler can resume sooner.
+- **Active** or **scheduled** reservations can be canceled. Cancelling asks for a **cancellation reason** and an **actual end time** (UTC, defaulting to now) — useful when a maintenance window finishes early so the scheduler can resume sooner.
 - A toggle on the reservations page shows cancelled reservations alongside active ones.
 
 ### How Reservations Appear
@@ -425,9 +487,46 @@ The links work only during your window. Opened too early, the page shows **Not s
 !!! warning "Open the controller link within 15 minutes"
     If the controller link isn't opened within **15 minutes** of the start, the window is cancelled automatically, the rest of the time goes back to the scheduler, and you are emailed to say why. If an admin cancels your window, you are emailed the reason and who cancelled it.
 
+## Admin Control Center
+
+The admin Control Center opens for server admins, for observatory owners and members with `can_admin`, and for organization owners and members who can manage the organization's members, observatories or projects. What each pane lists is limited to what you can reach.
+
+### Own / Can Access
+
+The **Observatories** card and pane, and the **Projects** pane, have a selector at the top:
+
+| Choice | Lists |
+|--------|-------|
+| **Own** | Observatories you own, directly or through an organization you own. Projects you own, directly or through an organization or observatory you own. |
+| **Can Access** | Everything you can reach: as owner, as a member, through an organization, or (observatories) through a network share; projects also include public ones. |
+
+**Can Access** is the default. The Observatories card and pane share one choice, so they always list the same observatories. Choosing on the card doesn't open the pane.
+
+### Organizations Pane
+
+The **Organizations** pane lists the organizations you own or can manage members of.
+
+- A **Type** column shows each organization's type (University, College, High School, Research Institute, Observatory, Company, Nonprofit, Sponsored, Department, Team, Course, Virtual Telescope Network, Other), and a **Type** filter limits the list to one type.
+- **Show member orgs** shows the member organizations nested under each organization.
+- The **Access tree** icon on a row opens the **Organization Access Tree**: every observatory that the organization's members (and the members of its member organizations) can reach, and how each member reaches it — **Owner**, **Named member**, **Org-owned**, or **Org-shared**. **Green** observatories are reached through this organization; **gray** ones only through members' other access (their own observatory, another organization, or a named membership). Tick **Only observatories reached through this organization** to hide the gray ones. Click an observatory for its membership tree, or a member for their own access tree.
+
+Organizations that this one owns are listed as **Owns: …** but aren't walked: owning an organization gives control of it, not membership, so their members aren't counted. Retired observatories are left out. The access tree opens for the organization's owners and members who can manage its members.
+
+### Observation Analytics
+
+The **Observation Analytics** card and pane, and the **System Analytics** page, are computed on the server and cover what you administer: the observatories you own or have `can_admin` on (including those owned by an organization you own), and the organizations you own or manage members of. The page says *"Showing the observatories and organizations you administer."*
+
+| Figure | How it's counted |
+|--------|------------------|
+| **Total Observations** | Leaves out deleted and calibration observations; the card shows how many of each were not counted |
+| **Completion Rate** | Completed runs (including completed series) ÷ runs that ended (completed, partially completed, failed, aborted). Canceled and expired observations aren't in it. |
+| **Total Exposures**, shutter-open time, **Telescope Time** | Every run, including observations deleted afterwards |
+
+The pane also shows a **Deleted** count: deleted observations aren't in the total or the completion rate, but the exposures they took are counted.
+
 ## Schedule Analytics
 
-The admin Control Center's **Schedule Analytics** pane stacks tonight's schedule for several observatories on one shared time axis, so you can compare them at a glance. Each observatory gets a row showing its observations (coloured by filter), its reservations and Direct Control windows, and a red line for the current time. A moon or sun icon shows whether the observatory respects dark time (tonight's twilight window) or bypasses it (a 12-hour window). Tick the observatories at the top of the pane to choose which rows appear, and click **Open in new tab** for the larger **Schedule Analytics — Expanded** page.
+The admin Control Center's **Schedule Analytics** pane stacks tonight's schedule for several observatories on one shared time axis, so you can compare them at a glance. Each observatory gets a row showing its observations (colored by filter), its reservations and Direct Control windows, and a red line for the current time. A moon or sun icon shows whether the observatory respects dark time (tonight's twilight window) or bypasses it (a 12-hour window). Tick the observatories at the top of the pane to choose which rows appear, and click **Open in new tab** for the larger **Schedule Analytics — Expanded** page.
 
 **Who sees what:** anyone who can open the admin Control Center sees **every observatory they can access** — directly, as owner, or through an organization. Observatories you can't administer are **read-only**:
 
@@ -475,8 +574,16 @@ The system automatically logs observatory lifecycle events:
 | `subscription_assigned` / `subscription_changed` / `subscription_cancelled` | Subscription tier assigned, changed, or cancelled for the observatory |
 | `master_frame_uploaded` / `master_archive_uploaded` | A master calibration frame (or an archive of them) was uploaded |
 | `plugin_software_downloaded` | The plugin downloaded an update package from the server |
+| `shutdown_commanded` | A [shutdown](#observatory-shutdown-and-resume) was commanded: mode, resume time, reason, and whether a server admin set it |
+| `shutdown_cleared` | The shutdown was cleared: resumed by someone, or automatically when its timer ran out |
+| `shutdown_reasserted` | A shutdown still in effect was sent again when the plugin reconnected |
 
 View history from the observatory detail page under the **History** tab.
+
+**Retention and privacy:**
+
+- Observatory history is kept permanently; entries don't expire.
+- People's names, user IDs, email addresses and IP addresses in history entries are shown only to the observatory's managers: the owner, members with `can_admin`, and server admins. Other members see the events without them. (Some older kinds of entry name a person in the description itself, for example "API key generated by …".)
 
 ## NINA Equipment Options
 

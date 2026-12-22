@@ -1,6 +1,6 @@
 # Asterism Assistant
 
-**Last Updated**: November 2026
+**Last Updated**: December 2026
 
 The **Asterism Assistant** is a chat assistant, powered by Anthropic's Claude, that helps you plan observations. Describe what you want ("I'd like to image M76 in colour this week") and it works out where and when the target can be observed, checks the weather and the schedule, sizes the exposures from what has worked for you before, and prepares a **draft** observation for you to review. Nothing is submitted until you confirm it.
 
@@ -24,6 +24,18 @@ In the Operations View, open the **Obs** menu and choose **Asterism Assistant** 
 - Closing and reopening the window in the same tab resumes the conversation. The **New plan** button in the chat starts over.
 
 When a conversation starts, the assistant loads its planning guide and your observing history, then asks **"How can I assist you?"**
+
+## Adding Files to Your Message
+
+You can drag files, or text from a page or another app, onto the chat to add them to your message, for example a target list. Their content is inserted where your cursor is, labeled with the file name, and you can edit it before sending.
+
+| You drop | What is added |
+|----------|---------------|
+| Text from a page or app | The text as it is |
+| Text (`.txt`), Markdown (`.md`, `.markdown`) or CSV (`.csv`) | The file's content |
+| Excel workbook (`.xlsx`) | Every sheet that has data, as CSV, labeled with the sheet name |
+
+Other files are refused with a reason. Old Excel `.xls` files must be saved as `.xlsx` or CSV first. A file can be at most 2 MB, and a message holds at most 4,000 characters: a drop that would not fit is refused rather than cut short, so drop a smaller file or just the part you need.
 
 ## What the Assistant Can See
 

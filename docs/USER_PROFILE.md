@@ -1,6 +1,6 @@
 # User Profile Management
 
-**Document Version**: 2.8 | **Last Updated**: November 2026
+**Document Version**: 2.9 | **Last Updated**: December 2026
 
 The Profile page is your central hub for account information, observatory access, and notification preferences.
 
@@ -49,6 +49,7 @@ Your subscription tier governs limits such as how many projects and users you ma
 | **Last Login** | Date and time of your most recent login |
 | **Email Verified** | Whether your email address has been verified |
 | **Account Status** | Active or disabled |
+| **Storage used (all time)** | How much storage your images use, and how many files. Includes images kept from observations you deleted without their images. See [My Observations](CREATING_OBSERVATIONS.md#my-observations-page) for the storage of each observation. |
 
 ### Notification Preferences
 
