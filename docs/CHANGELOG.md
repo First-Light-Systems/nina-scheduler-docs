@@ -14,7 +14,7 @@ Brings the docs up to date with what shipped from late November to December 2026
 
 - **Home — What's New in v2.29–v2.33**: the December changes in one list; header versions updated.
 - **Autofocus Guide / Creating Observations — autofocus choices per observation**: for a telescope in System mode, *Autofocus during this observation* (Default / Allow / Don't allow) and *Initial autofocus at the target* (#1925).
-- **Observatory Administration — Observatory Shutdown and Resume**: who can use it, the required reason, how long it lasts, what the telescope does (the **Asterism Shutdown** condition), history events (#1891).
+- **Observatory Administration — Observatory Shutdown and Resume**: who can use it, the required reason, how long it lasts, what the telescope does (the **Asterism Shutdown** condition), history events; the resume time is entered, and the banner's times shown, in UTC (#1891, #1929).
 - **Observatory Administration — Admin Control Center**: Own / Can Access lists, the Organizations pane (Type column and filter, Organization Access Tree), Observation Analytics computed for what you administer, including deleted observations' work (#1730, #1796, #1797, #1834, #1837).
 - **Plugin Setup — Seestar Smart Telescopes**: Seestar equipment (S30 Pro Telephoto and Wide Angle, 1 ms minimum exposure) and the Seestar Support items: Bluetooth Discovery, Bluetooth Device Seen, SwitchBot Press, Alpaca Server Reachable, Alpaca Device Responding (#1744, #1844, #1895, #1910, #1920).
 - **Plugin Setup — Other Asterism Sequencer Items**: Log to Asterism (formerly Log to Observatory), Signal Observatory State and their **Send** setting, Asterism Shutdown, Asterism Device Connected.

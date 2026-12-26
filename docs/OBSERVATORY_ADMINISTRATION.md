@@ -339,7 +339,7 @@ For **Shut down for tonight**, choose when it resumes under **Resume**:
 
 | Choice | Resumes |
 |--------|---------|
-| **Until a date & time I pick** | At the date and time you enter (in your browser's local time) |
+| **Until a date & time I pick** | At the date and time you enter, in **UTC** (24-hour). The field shows the same moment in your local time underneath, and accepts a pasted ISO, JD or MJD time |
 | **Until local sunrise** | At the next sunrise at the observatory |
 | **Until astronomical dawn** | At the next astronomical dawn (Sun at −18°) at the observatory |
 | **For a number of hours** | After the number of hours you enter |
@@ -363,7 +363,7 @@ The plugin interrupts the running observation and leaves the observing loop of i
 
 ### Resuming
 
-While a shutdown is in effect, the observatory shows a **Shut down by an operator** (or **Shut down by an administrator**) banner with the reason, when it auto-resumes (or *Indefinite — stays down until resumed*), who requested it, and when. Click **Resume** on the banner or the header button, or the icon in the Control Center Observatories pane. The plugin is told at once, or when it next connects.
+While a shutdown is in effect, the observatory shows a **Shut down by an operator** (or **Shut down by an administrator**) banner with the reason, when it auto-resumes (or *Indefinite — stays down until resumed*), who requested it, and when. Both times are shown in **UTC**, for example `2027-05-01 03:30 UTC`. Click **Resume** on the banner or the header button, or the icon in the Control Center Observatories pane. The plugin is told at once, or when it next connects.
 
 !!! note "Shutdowns set by a server administrator"
     A shutdown set by a server administrator shows **Shut down by an administrator** and *"Only a server administrator can clear this shutdown."* Owners and observatory admins can't resume it. A timed one still resumes on its own at its time.
