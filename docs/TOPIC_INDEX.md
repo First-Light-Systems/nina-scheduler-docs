@@ -11,7 +11,7 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 - **Announcements (MOTD)** — [Observatory Administration](OBSERVATORY_ADMINISTRATION.md#announcements-motd)
     - Must acknowledge when booking — [Observatory Administration](OBSERVATORY_ADMINISTRATION.md#creating-an-announcement), [Creating Observations](CREATING_OBSERVATIONS.md)
 - **Anthropic API key** — [User Profile](USER_PROFILE.md#claude-asterism-assistant), [Asterism Assistant](ASTERISM_ASSISTANT.md#before-you-start)
-- **API key** — [Observatory Registration](OBSERVATORY_REGISTRATION.md#hardware-fingerprint), [Plugin Setup](PLUGIN_SETUP.md), [Organizations](ORGANIZATIONS.md)
+- **API key** — [Observatory Registration](OBSERVATORY_REGISTRATION.md#api-key-types), [Plugin Setup](PLUGIN_SETUP.md#server-buttons), [Organizations](ORGANIZATIONS.md)
 - **Assigned status** — [Observation Lifecycle](OBSERVATION_LIFECYCLE.md)
 - **Asterism Assistant** (Claude) — [Asterism Assistant](ASTERISM_ASSISTANT.md), [User Profile](USER_PROFILE.md#claude-asterism-assistant)
 - **Autofocus** — [Autofocus Guide](AUTOFOCUS_GUIDE.md), [Creating Observations](CREATING_OBSERVATIONS.md)

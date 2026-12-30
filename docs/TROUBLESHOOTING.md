@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-**Document Version**: 1.7 | **Last Updated**: December 2026
+**Document Version**: 1.8 | **Last Updated**: December 2026
 
 > **What's New in v1.3** (February 2026):
 > - Updated connection troubleshooting for single-owner communications model
@@ -47,13 +47,14 @@ Solutions for common problems with Asterism.
 
 **Solutions:**
 
-1. **Verify Server URL**
-    - Check the URL format: `ws://hostname:port` or `wss://hostname:port`
-    - Confirm URL with your administrator
+1. **Click Test Connection** in **Options > Plugins > Asterism**
+    - It checks each step of reaching the server and says what is wrong at the first one that fails (see [Server Connection window](PLUGIN_SETUP.md#server-connection-window))
+    - **Copy Details** copies the result to send to support
+    - Plugin 5.9.0.10 and earlier have no such button: check that **Server URL** is a full address, such as `wss://hostname`
 
 2. **Check network connectivity**
-    - Can you ping the server hostname?
-    - Is the port open? (default: 8080)
+    - Is this PC online? Can a browser on it open the server's web page?
+    - Is the port open? (443 unless your **Server** setting names another)
 
 3. **Firewall settings**
     - Windows Firewall may block WebSocket connections
@@ -62,6 +63,7 @@ Solutions for common problems with Asterism.
 4. **VPN/Proxy issues**
     - Some VPNs block WebSocket traffic
     - Try disconnecting VPN temporarily
+    - If **Secure connection** fails and names your security software, exclude the server or NINA from its secure traffic inspection
 
 5. **Server status**
     - Confirm with administrator that server is running
@@ -83,7 +85,7 @@ Check all required fields in plugin settings:
 
 | Field | Requirement |
 |-------|-------------|
-| Server URL | Must be valid WebSocket URL |
+| Server | A host name, or blank for the default server |
 | Observatory ID/Code | 3-20 chars, alphanumeric/dash/underscore |
 | Observatory Name | Cannot be blank |
 | Contact Email | Must be valid email format |
@@ -98,17 +100,16 @@ Check all required fields in plugin settings:
 
 **Solutions:**
 
-1. **Check API key**
-    - Copy/paste carefully (no extra spaces)
-    - Key may have expired - contact administrator
+1. **Click Validate Key** in **Options > Plugins > Asterism**
+    - It collects a new key if one is waiting on the server; otherwise it says whether the key is unknown, expired or replaced
+    - To enter a key an administrator sent you, click **API Key**, then **Enter API Key**
 
 2. **For new registrations**
-    - Leave API key blank
-    - Fill in all required observatory information
-    - Wait for administrator approval
+    - Fill in all required observatory information, then click **Register Observatory**
+    - An administrator has to approve the observatory
 
 3. **Fingerprint mismatch**
-    - Hardware changed since registration?
+    - **Validate Key** shows whether this PC is the one on record
     - Contact a **server administrator** to reset your fingerprint
 
 ---
@@ -119,7 +120,7 @@ Check all required fields in plugin settings:
 
 **Symptoms:**
 - Plugin connects but stays "pending"
-- No API key received
+- No permanent API key received
 
 **Solutions:**
 
@@ -623,8 +624,8 @@ Gather this information:
 | Problem | First Thing to Try |
 |---------|-------------------|
 | Plugin won't load | Check NINA version (3.2.0.9001+), .NET runtime (8.0/9.0/10.0) |
-| Can't connect | Verify server URL and network |
-| Auth failed | Check API key or re-register |
+| Can't connect | Click **Test Connection** in the plugin options |
+| Auth failed | Click **Validate Key** in the plugin options |
 | No observations | Check "Enable Operations" is ON |
 | Stuck observation | Clear local database |
 | Upload failing | Check network; uploads are retried automatically (do not clear the local database) |
