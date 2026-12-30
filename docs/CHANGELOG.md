@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.34] - Unreleased
+
+Server setup, registration and API keys (plugin 5.9.0.11 and the matching server). Publish when that plugin is released.
+
+### Changed
+
+- **Plugin Setup — Server Configuration**: the **Server** field takes just a host name and has a default; the **Test Connection**, **Register Observatory**, **Validate Key** and **API Key** buttons; the Server Connection window and its test steps; what older plugins need instead.
+- **Observatory Registration**: registering from the options page without a sequence, the summary to confirm, the temporary key that works until the permanent one is collected, and why a key is refused.
+- **Getting Started, Troubleshooting, Practical Guide, Observatory Administration, Topic Index**: updated to match.
+
+---
+
 ## [2.33] - 2026-12-22
 
 Brings the docs up to date with what shipped from late November to December 2026 (server 4.48.3, user GUI 4.33.0, plugin 5.9.0.10). Processing (observation scripts and Applications) is enabled per account and still provisional, so it is not documented yet.

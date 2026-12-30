@@ -1,6 +1,6 @@
 # Getting Started with Asterism
 
-**Document Version**: 2.1 | **Last Updated**: September 2026
+**Document Version**: 2.2 | **Last Updated**: December 2026
 
 This guide helps you get from installation to your first observation in under 15 minutes.
 
@@ -11,7 +11,7 @@ Before you begin, make sure you have:
 | If you are a... | You need... |
 |-----------------|-------------|
 | **Web User** (creating observations) | Account credentials from your administrator |
-| **Observatory Operator** (running NINA) | NINA installed, plugin files, server URL |
+| **Observatory Operator** (running NINA) | NINA installed, plugin files, and the server's name if you don't use the default server |
 
 ## Choose Your Path
 
@@ -41,8 +41,8 @@ If you're operating a telescope with the NINA plugin:
 - [ ] NINA 3.2.0.9001 or later installed on Windows
 - [ ] .NET 8.0, 9.0, or 10.0 (installed automatically with the ASCOM Platform — no separate download needed)
 - [ ] Plugin files copied to NINA plugins folder
-- [ ] Server URL from your administrator
-- [ ] API Key (if already registered) or registration details
+- [ ] Server name from your administrator (not needed for the default server)
+- [ ] API key, only if an administrator gave you one
 
 #### First-Time Setup (10 minutes)
 
@@ -51,20 +51,25 @@ If you're operating a telescope with the NINA plugin:
     - Restart NINA
 
 2. **Configure Plugin Settings** (in NINA Options > Plugins > Asterism)
-    - Enter **Server URL** (e.g., `ws://scheduler.yourorganization.edu`)
-    - Enter **API Key** if you have one, or leave blank for new registration
+    - **Server**: enter the server's host name (e.g., `scheduler.yourorganization.edu`), or leave it blank for the default server, `scheduler.first-light-systems.com`
     - Fill in **Observatory Information**:
         - **ID/Code**: Short identifier (3-20 characters, letters/numbers/dashes only)
         - **Name**: Full observatory name
         - **Contact Email**: Required for registration
     - Coordinates are automatically detected from NINA settings
+    - Click **Test Connection** to check that this PC can reach the server
 
-3. **Create the Sequence**
+3. **Register the Observatory**
+    - Click **Register Observatory**, check the values shown, and confirm
+    - The observatory connects with a temporary key. The permanent key arrives by itself after an administrator approves it
+    - If you were given an API key, click **API Key**, then **Enter API Key**, instead
+
+4. **Create the Sequence**
     - Open NINA's Advanced Sequencer
     - Drag **Asterism** container from the palette
     - Run your sequence to start receiving observations
 
-4. **Set the Camera's Readout Modes** (cameras with more than one readout mode)
+5. **Set the Camera's Readout Modes** (cameras with more than one readout mode)
     - Once the plugin has connected, the camera appears in the observatory's calibration settings: **Admin → Calibration Library → (your observatory) → Settings**
     - Set the camera's **Default Readout Mode** to the mode you normally image in. Observations that don't choose a mode then always run in it, and the camera is put back in it after flats and darks — otherwise the camera stays in whatever mode it was last left in, which can change from night to night
     - Set the **Flat Readout Mode**, usually to the same mode, so flats are taken in one mode and calibrate frames in any mode

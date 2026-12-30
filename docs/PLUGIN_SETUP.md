@@ -1,7 +1,7 @@
 # NINA Plugin Setup Guide
 
-**Document Version**: 2.1 | **Last Updated**: December 2026
-**Plugin Version**: v5.9.0.10
+**Document Version**: 2.2 | **Last Updated**: December 2026
+**Plugin Version**: v5.9.0.11
 
 > **What's New in v1.7** (June 2026):
 > - **Rebranded to Asterism** — the plugin's displayed name in NINA is now **Asterism** (formerly "Science Scheduler"). Your existing install, settings, and the `ScienceScheduler` plugin folder are unaffected — only the display name changed.
@@ -142,7 +142,7 @@ If an update is available, a green banner appears in the plugin settings showing
 
 Updates are downloaded over an **HTTPS, certificate-pinned** channel, and every downloaded package is verified against a server-supplied **SHA-256 checksum** before installation, so a tampered or corrupted update is rejected. Because pinning requires TLS, a development server with no certificate cannot serve updates by default.
 
-For that case only, the **Plugin Updates** section offers an opt-in **"Allow updates over plaintext (development servers only)"** checkbox (default off). It takes effect only when your server URL is already plaintext (`ws://` or `http://`) and never downgrades a `wss://` or `https://` server — so enabling it on a production observatory cannot produce a plaintext download — and the checksum is still verified. Leave it off unless you are testing against a local development server.
+For that case only, the **Plugin Updates** section offers an opt-in **"Allow updates over plaintext (development servers only)"** checkbox (default off). It takes effect only when your **Server** setting starts with `ws://` and never downgrades a secure server — so enabling it on a production observatory cannot produce a plaintext download — and the checksum is still verified. Leave it off unless you are testing against a local development server.
 
 ### Required Updates
 
@@ -164,12 +164,51 @@ Your administrator may set a minimum required plugin version. If your installed 
 
 ### Server Configuration
 
-| Field | Description | Example |
-|-------|-------------|---------|
-| **Server URL** | WebSocket URL of your scheduler server | `ws://scheduler.example.com` |
-| **API Key** | Authentication key for your observatory | Leave blank for new registration |
+#### Server
 
-**Note:** Get these values from your system administrator.
+Enter the server's **host name**. Nothing else is needed: the secure connection and the port are filled in for you.
+
+| Enter | Result |
+|-------|--------|
+| *(blank)* | The default server, `scheduler.first-light-systems.com` |
+| `scheduler.example.com` | A secure connection to that server |
+| `scheduler.example.com:8443` | The same, on port 8443 |
+| `wss://scheduler.example.com` | The full address is used as entered |
+| `ws://192.168.1.20:8080` | An **unencrypted** connection, for development and test servers |
+
+- Only `wss://` and `ws://` are accepted in front of the name. An address the plugin can't use is not saved: the reason is shown and the previous setting is kept.
+- With `ws://`, the plugin warns that communication is not encrypted. Anyone on the network could then read the API key and your data.
+- A changed server is used straight away, with no NINA restart. If an observation is running, the plugin reconnects when it ends.
+
+#### Server buttons
+
+| Button | Shown | What it does |
+|--------|-------|--------------|
+| **Test Connection** | Always | Checks each step of reaching the server. The API key is not used, nothing is changed, and a running session is not disturbed. |
+| **Register Observatory** | When no API key is saved | Shows the values to register for you to confirm, then registers this observatory. See [Observatory Registration](OBSERVATORY_REGISTRATION.md). |
+| **Validate Key** | When an API key is saved | Checks that the server accepts the saved key and that this PC is the one on record. If the key is refused and a new one is waiting on the server, the new key is collected and saved. |
+| **API Key** | Always | Opens the **Server Connection** window, to enter a key from a server administrator, or to show or remove the saved one. |
+
+The API key is **not shown on this page**, so it can't be changed by accident.
+
+#### Server Connection window
+
+All four buttons open this window. It shows the server, the connection status, which kind of key is saved with its last characters, and the result of each test step:
+
+| Step | Checks |
+|------|--------|
+| **Server address** | The **Server** setting is valid |
+| **Server reached** | The name is found and the server answers |
+| **Secure connection** | The server's certificate is accepted (skipped for `ws://`) |
+| **Server healthy** | The server reports that it is working |
+| **Live connection** | The WebSocket connection opens; a proxy or firewall can block it |
+| **API key** | The server accepts the key; if not, whether it is unknown, expired or replaced |
+| **Hardware fingerprint** | This PC is the one on record for the observatory |
+
+**Test Connection** skips the last two steps because it doesn't use the key. **Copy Details** copies the result to send to support; the API key is never included.
+
+!!! note "Plugin 5.9.0.10 and earlier"
+    Older versions have **Server URL** and **API Key** text boxes instead. Enter the full address, for example `wss://scheduler.first-light-systems.com`, and restart NINA after changing it.
 
 ### Observatory Information
 
@@ -423,6 +462,7 @@ The telemetry collector starts and stops cleanly with the plugin connection, red
 The plugin uses a **single-owner communications model** — only one WebSocket connection is maintained per observatory, regardless of how many NINA container instances exist. This means:
 
 - **No duplicate connections**: NINA creates multiple container instances internally, but only one owns the WebSocket connection
+- **One connection for the options page and the sequence**: a server or API key change made on the options page takes effect in a loaded sequence, without restarting NINA (plugin 5.9.0.11)
 - **Automatic reconnection**: If the connection drops, the plugin reconnects automatically with exponential backoff
 - **Clean sequence reload**: When you load a new sequence, the plugin detects the stale owner and seamlessly transfers ownership without creating duplicate connections
 - **Shared resources**: All container instances share the same connection, ensuring messages route correctly
@@ -685,8 +725,8 @@ If you experience issues with stuck observations or upload queue problems:
 | Issue | Check |
 |-------|-------|
 | Plugin not loading | NINA version, .NET runtime, file location |
-| Can't connect | Server URL, network access, firewall |
-| Registration fails | Required fields filled, valid email |
+| Can't connect | **Test Connection** on the options page shows which step fails |
+| Registration fails | Required fields filled, valid email, location set in NINA |
 | No observations | Queue status, operations enabled, visibility |
 
 See [Troubleshooting](TROUBLESHOOTING.md) for detailed solutions.

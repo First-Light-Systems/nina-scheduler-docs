@@ -1,7 +1,12 @@
 # Observatory Registration and API Key Management
 
-**Document Version**: 1.4 | **Last Updated**: September 2026
+**Document Version**: 1.5 | **Last Updated**: December 2026
 
+> **What's New in v1.5** (December 2026, plugin 5.9.0.11):
+> - **Register Observatory** button: register from the plugin options page, without a sequence
+> - **Test Connection** and **Validate Key**, with the reason when a key is refused
+> - The API key is hidden, and a new key is entered in its own window
+>
 > **What's New in v1.3** (March 2026):
 > - API fingerprint reset for hardware changes (admin feature)
 >
@@ -24,29 +29,29 @@ The Asterism server uses a secure registration process to:
 
 If your observatory has never connected to the Asterism server:
 
-1. **Fill in plugin settings** (see [Plugin Setup](PLUGIN_SETUP.md)):
-    - Server URL
-    - Leave API Key blank
-    - Observatory ID/Code (required)
-    - Observatory Name (required)
-    - Contact Email (required)
+1. **Fill in the plugin settings** in NINA under **Options > Plugins > Asterism** (see [Plugin Setup](PLUGIN_SETUP.md#server-configuration)):
+    - **Server**: the host name, or leave it blank for the default server
+    - **ID/Code**, **Name** and **Email** (required)
+    - Your latitude and longitude, in NINA's own options
 
-2. **Enable the plugin**
-    - The plugin generates a hardware fingerprint
-    - Sends registration request to server
-    - Server creates a pending registration
+2. **Click Test Connection** to check that this PC can reach the server
 
-3. **Wait for administrator approval**
-    - Your registration appears in the admin panel
-    - Administrator reviews and approves
-    - Server generates an API key for your observatory
+3. **Click Register Observatory**
+    - A summary shows the values that will be registered: name, code, description, site, contact, location, time zone, and the operations, log upload and center after drift settings
+    - Check them, then confirm. If something is wrong, cancel, correct it, and click **Register Observatory** again. Nothing is sent until you confirm
+    - No sequence is needed
 
-4. **Receive API key automatically**
-    - When approved, the server notifies your plugin via WebSocket
-    - API key is automatically saved to your plugin settings
-    - No restart required - plugin continues with the new key
+4. **The observatory connects with a temporary key**
+    - The plugin sends the hardware fingerprint and the values you confirmed
+    - The server returns a temporary key, valid for 14 days, which the plugin saves
+    - Your registration appears in the admin panel, waiting for approval
 
-5. **Start observing**
+5. **Receive the permanent key automatically**
+    - An administrator approves the observatory and generates its permanent key
+    - Leave NINA running and the key arrives by itself. If NINA is closed, the plugin collects it the next time it connects
+    - The temporary key keeps working until the permanent one has been collected
+
+6. **Start observing**
     - Plugin status changes to "Ready"
     - Your observatory now receives observation assignments
 
@@ -56,13 +61,12 @@ If your observatory has never connected to the Asterism server:
 
 If you already have an API key (provided by administrator or from previous setup):
 
-1. **Enter settings**:
-    - Server URL
-    - API Key (paste the provided key)
-    - Observatory information
+1. **Enter the settings**: **Server** and the observatory information
 
-2. **Enable the plugin**
-    - Plugin connects and authenticates immediately
+2. **Enter the key**
+    - Click **API Key**, then **Enter API Key**, and paste the key you were given
+    - The plugin tests it before saving it. A key the server refuses is not saved, and any saved key stays unchanged
+    - You are asked before a saved key is replaced
     - No approval wait required
 
 3. **Start observing**
@@ -80,9 +84,13 @@ API keys may be updated by administrators for security rotation:
     - Plugin automatically saves and uses the new key
     - No action required from you
 
-2. **Manual update**
-    - If instructed by administrator, paste new API key in settings
-    - Plugin reconnects with new key
+2. **If the plugin missed the update**
+    - Click **Validate Key**. If the saved key is refused and a new one is waiting on the server, the plugin collects and saves it
+    - This also works when the observatory has no working key: the server recognizes the PC by its hardware fingerprint
+
+3. **Manual update**
+    - If an administrator sends you a key, click **API Key**, then **Enter API Key**
+    - The plugin reconnects with the new key. If an observation is running, it reconnects when that ends
 
 ---
 
@@ -129,7 +137,7 @@ Significant hardware changes (new motherboard, different computer, Windows reins
 **What happens:**
 1. Plugin generates a new fingerprint on startup
 2. Server detects a mismatch with the stored fingerprint
-3. Connection is rejected, and you'll see an error such as a fingerprint mismatch
+3. The connection is rejected. **Validate Key** shows that this PC does not match the one on record
 
 **How to resolve:**
 1. Contact a **server administrator** and let them know your hardware changed
@@ -173,7 +181,7 @@ After reset, the plugin's next connection will be accepted and the new fingerpri
 
 - **Duration**: 14 days
 - **Use case**: Initial registration, testing
-- **Upgrade**: Converted to extended key after approval
+- **Upgrade**: Replaced by an extended (permanent) key after approval. The temporary key works until its replacement has been collected or used
 
 ### Legacy API Key (Deprecated)
 
@@ -205,7 +213,7 @@ After reset, the plugin's next connection will be accepted and the new fingerpri
 │    │                               │     and approves      │    │
 │    │                               │<──────────────────────┤    │
 │    │                               │                       │    │
-│    │  5. API Key Notification      │                       │    │
+│    │  5. Permanent key available   │                       │    │
 │    │<──────────────────────────────┤                       │    │
 │    │                               │                       │    │
 │    │  6. Authenticated             │                       │    │
@@ -223,14 +231,14 @@ After reset, the plugin's next connection will be accepted and the new fingerpri
 **Problem**: Plugin shows configuration error instead of connecting.
 
 **Solution**: Check all required fields are filled:
-- [ ] Server URL entered
+- [ ] Server is a valid host name, or blank for the default server
 - [ ] Observatory ID/Code (3-20 characters, letters/numbers/dashes/underscores)
 - [ ] Observatory Name
 - [ ] Contact Email (valid format)
 
 ### "Fingerprint Mismatch" Error
 
-**Problem**: Server rejects connection due to fingerprint mismatch.
+**Problem**: The server refuses the connection because a different PC is on record for the observatory. **Validate Key** shows this at the **Hardware fingerprint** step.
 
 **Causes**:
 - Hardware was changed (new computer, motherboard)
@@ -241,22 +249,23 @@ After reset, the plugin's next connection will be accepted and the new fingerpri
 **Solution**:
 1. Contact a **server administrator**
 2. Server admin clicks **Reset Hardware Fingerprint** in Observatory Management
-3. Reconnect your plugin — the new fingerprint enrolls automatically
+3. Click **Validate Key**, or restart NINA — the new fingerprint enrolls when the plugin connects
 4. Your API key and all observatory settings are preserved
 
 ### "API Key Invalid" Error
 
 **Problem**: Server rejects your API key.
 
-**Causes**:
-- Key expired
-- Key was revoked by administrator
-- Typo in the key
+**Solution**: Click **Validate Key** on the plugin options page. It collects a new key if one is waiting; if not, it says why the key is refused:
 
-**Solution**:
-1. Check the key for typos (copy/paste carefully)
-2. Contact administrator for new key if expired
-3. Clear key and re-register if necessary
+| Reason | What to do |
+|--------|------------|
+| **The server does not know this API key** | Check that **Server** is the right one, then ask an administrator for a new key |
+| **The API key has expired** | Ask an administrator for a new key |
+| **The API key was replaced or revoked** | Ask an administrator for a new key |
+| **This PC does not match the one on record** | Ask a server administrator to [reset the hardware fingerprint](#fingerprint-reset) |
+
+After an administrator generates a new key, click **Validate Key** again to collect it, or enter it under **API Key**.
 
 ### Registration Pending Too Long
 

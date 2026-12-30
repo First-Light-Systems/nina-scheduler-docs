@@ -957,7 +957,7 @@ When an observatory registers via the NINA plugin:
 
 1. The plugin sends registration details to the server
 2. An observatory record is created automatically
-3. An API key is generated and sent back to the plugin via WebSocket
+3. The plugin gets a temporary API key, valid for 14 days. The permanent key you generate is collected by the plugin automatically; the temporary key works until then
 4. The observatory appears in the **Observatories** list
 
 Administrators can view new observatories in the observatory list and configure their settings, add members, or remove them if needed.
