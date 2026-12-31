@@ -139,7 +139,7 @@ Select **Dropbox**, **Google Drive**, **Google Cloud Storage**, **AWS S3**, or *
 | **Display Name** | A friendly name for this configuration | "Team Dropbox Archive" |
 | **Root Path** | Base folder path in your cloud storage | `/observatory/fits-data` |
 | **Storage Path Template** | How files are organized within the root path (see below) | `$TARGET` |
-| **Compress before transfer (Rice .fz)** | Rice-compress FITS files before uploading (on by default) | On |
+| **Compress before transfer (Rice .fz)** | On (the default): files are delivered Rice-compressed as `.fits.fz`. Off: files are delivered as uncompressed `.fits`, about twice the size, with the same pixels and headers | On |
 | **Comment** | Optional notes about this configuration | "Shared team archive for 2026 season" |
 
 #### Storage Path Template
