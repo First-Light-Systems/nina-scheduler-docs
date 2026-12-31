@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [2.35] - Unreleased
+## [2.35] - 2026-12-31
 
-First and last name are two required fields (plugin 5.9.0.12 and the matching server). Publish when that plugin and server are released.
+First and last name are two required fields (plugin 5.9.0.12 and the matching server).
 
 ### Changed
 
@@ -18,9 +18,9 @@ First and last name are two required fields (plugin 5.9.0.12 and the matching se
 
 ---
 
-## [2.34] - Unreleased
+## [2.34] - 2026-12-31
 
-Server setup, registration and API keys (plugin 5.9.0.11 and the matching server). Publish when that plugin is released.
+Server setup, registration and API keys (plugin 5.9.0.11 and the matching server).
 
 ### Changed
 
