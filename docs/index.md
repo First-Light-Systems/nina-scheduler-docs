@@ -1,7 +1,7 @@
 # Asterism Documentation
 
 **Documentation Version**: 2.33 | **Last Updated**: December 2026
-**Server v4.48.3 | User GUI v4.33.0 | Plugin v5.9.0.10**
+**Server v4.48.11 | User GUI v4.33.8 | Plugin v5.9.0.12**
 
 Welcome to the Asterism documentation. This system provides automated multi-observatory observation scheduling and coordination for observatories using NINA — from educational programs and remote hosting facilities to professional research networks.
 
