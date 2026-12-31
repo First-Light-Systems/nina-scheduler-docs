@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.35] - Unreleased
+
+First and last name are two required fields (plugin 5.9.0.12 and the matching server). Publish when that plugin and server are released.
+
+### Changed
+
+- **Plugin Setup, Observatory Registration, Getting Started, Troubleshooting**: the contact's **First name** and **Last name**, both required to register; what plugins 5.9.0.11 and earlier need.
+- **System Administration — Adding and inviting users**: first name, last name and a complete email address are required; inviting without a password from the User Management page.
+- **User Profile**: both names and a complete email address are required.
+
+---
+
 ## [2.34] - Unreleased
 
 Server setup, registration and API keys (plugin 5.9.0.11 and the matching server). Publish when that plugin is released.

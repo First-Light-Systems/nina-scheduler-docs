@@ -88,7 +88,8 @@ Check all required fields in plugin settings:
 | Server | A host name, or blank for the default server |
 | Observatory ID/Code | 3-20 chars, alphanumeric/dash/underscore |
 | Observatory Name | Cannot be blank |
-| Contact Email | Must be valid email format |
+| Contact first name and last name | Both required to register, up to 50 characters each |
+| Contact email | Must be valid email format |
 
 ---
 

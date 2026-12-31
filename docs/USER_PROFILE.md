@@ -114,7 +114,7 @@ Choose a weather forecast provider and enter the associated API key. This source
 ## Editing Your Profile
 
 1. Click the **Edit** button on your profile page
-2. Modify editable fields (name, email, username, avatar)
+2. Modify editable fields (first name, last name, email, username, avatar). Both names and a complete email address are required
 3. Click **Save** to apply changes
 
 You can also configure your default view, calibration defaults, default observatory, external storage, weather forecast source, Claude key, and notification preferences directly from the profile page.
