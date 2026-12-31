@@ -1,7 +1,7 @@
 # NINA Plugin Setup Guide
 
 **Document Version**: 2.2 | **Last Updated**: December 2026
-**Plugin Version**: v5.9.0.11
+**Plugin Version**: v5.9.0.12
 
 > **What's New in v1.7** (June 2026):
 > - **Rebranded to Asterism** — the plugin's displayed name in NINA is now **Asterism** (formerly "Science Scheduler"). Your existing install, settings, and the `ScienceScheduler` plugin folder are unaffected — only the display name changed.
@@ -221,9 +221,19 @@ These fields identify your observatory to the scheduling system.
 | **Description** | No | Optional description |
 | **City** | No | City location |
 | **Country** | No | Country location |
-| **Contact Name** | No | Primary contact person |
-| **Contact Email** | Yes | Required for registration and notifications |
+| **First name** | Yes | First name of the primary contact person (up to 50 characters) |
+| **Last name** | Yes | Last name of the primary contact person (up to 50 characters) |
+| **Email** | Yes | Required for registration and notifications |
 | **Association(s)** | No | Educational institution or organization |
+
+#### Contact name
+
+The observatory can't be registered until both **First name** and **Last name** are filled in. The person's Asterism account is created with these two names.
+
+NINA keeps one full name, **Observer**, in its own options, and the plugin keeps it in step with the two fields. If a full name was already there, the plugin fills the two fields by splitting it at the first space. Check the result: "Mary Ann Smith" becomes "Mary" and "Ann Smith".
+
+!!! note "Plugin 5.9.0.11 and earlier"
+    Older versions have a single contact name, and the server no longer accepts that for a new registration. Update the plugin first. An observatory that is already registered keeps working.
 
 #### Observatory ID/Code Rules
 

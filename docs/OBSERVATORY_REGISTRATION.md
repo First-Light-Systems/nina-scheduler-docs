@@ -1,7 +1,10 @@
 # Observatory Registration and API Key Management
 
-**Document Version**: 1.5 | **Last Updated**: December 2026
+**Document Version**: 1.6 | **Last Updated**: December 2026
 
+> **What's New in v1.6** (plugin 5.9.0.12):
+> - The contact's **First name** and **Last name** are two fields, both required to register
+>
 > **What's New in v1.5** (December 2026, plugin 5.9.0.11):
 > - **Register Observatory** button: register from the plugin options page, without a sequence
 > - **Test Connection** and **Validate Key**, with the reason when a key is refused
@@ -31,7 +34,7 @@ If your observatory has never connected to the Asterism server:
 
 1. **Fill in the plugin settings** in NINA under **Options > Plugins > Asterism** (see [Plugin Setup](PLUGIN_SETUP.md#server-configuration)):
     - **Server**: the host name, or leave it blank for the default server
-    - **ID/Code**, **Name** and **Email** (required)
+    - **ID/Code**, **Name**, and the contact's **First name**, **Last name** and **Email** (all required)
     - Your latitude and longitude, in NINA's own options
 
 2. **Click Test Connection** to check that this PC can reach the server
@@ -234,7 +237,14 @@ After reset, the plugin's next connection will be accepted and the new fingerpri
 - [ ] Server is a valid host name, or blank for the default server
 - [ ] Observatory ID/Code (3-20 characters, letters/numbers/dashes/underscores)
 - [ ] Observatory Name
-- [ ] Contact Email (valid format)
+- [ ] Contact first name and last name (both, up to 50 characters each)
+- [ ] Contact email (valid format)
+
+### "Contact first name is required" or "Contact last name is required"
+
+**Problem**: The observatory is not registered, because the contact's first or last name is missing.
+
+**Solution**: Fill in both **First name** and **Last name** on the plugin options page and register again. If the page has no such fields, the plugin is older than 5.9.0.12: [update it](PLUGIN_SETUP.md) first.
 
 ### "Fingerprint Mismatch" Error
 

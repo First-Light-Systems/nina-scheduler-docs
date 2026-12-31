@@ -55,7 +55,7 @@ If you're operating a telescope with the NINA plugin:
     - Fill in **Observatory Information**:
         - **ID/Code**: Short identifier (3-20 characters, letters/numbers/dashes only)
         - **Name**: Full observatory name
-        - **Contact Email**: Required for registration
+        - **First name**, **Last name** and **Email** of the contact person: All required for registration
     - Coordinates are automatically detected from NINA settings
     - Click **Test Connection** to check that this PC can reach the server
 

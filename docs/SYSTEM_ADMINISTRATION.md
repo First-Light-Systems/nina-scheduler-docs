@@ -26,10 +26,17 @@ Server administrators manage user accounts from the **Control Center → Users**
 
 ### Adding and inviting users
 
+Every account needs these three values, both when you create it and when you edit it:
+
+| Field | Rule |
+|-------|------|
+| **First Name** | Required, up to 50 characters |
+| **Last Name** | Required, up to 50 characters |
+| **Email** | Required, and complete: `name@example.com`, not `name@example` |
+
 You can create a user with a password, or **invite** them without one. When a user is created without a password, the account is created in an *invited* state — no one, including the server, can sign in as it — and the person receives a welcome email with a secure **set-password link** valid for seven days. Beyond server administrators, organization owners and organization admins with the *manage members* permission (and observatory admins) can add accounts.
 
-!!! note "Inviting is currently API-driven"
-    The invite-without-password flow is available through the API today; the admin web dialogs for creating a user still require you to set a password.
+To invite someone from the **User Management** page, leave **Password (optional)** blank. The **Create New User** dialog on the Observatories page still needs a password.
 
 ### Reactivating an account
 
