@@ -1,6 +1,6 @@
 # Organizations
 
-**Document Version**: 1.7 | **Last Updated**: November 2026
+**Document Version**: 1.8 | **Last Updated**: December 2026
 
 Organizations allow groups of users to share observatories and collaborate on observations. Users can belong to multiple organizations, each with its own set of permissions.
 
@@ -11,7 +11,7 @@ Organizations provide:
 - **Shared Observatories**: Organization-owned observatories can be accessed by all members
 - **Multi-Membership**: Users can belong to multiple organizations simultaneously
 - **Permission-Based Access**: Granular control over what members can do
-- **Flexible Ownership**: An organization is owned either by a user or by another organization, and ownership can be transferred or handed off when nesting (see [Nesting Organizations](#nesting-organizations))
+- **Flexible Ownership**: An organization is owned either by a person or by another organization. Ownership gives control, not nesting (see [Transferring Ownership](#transferring-ownership) and [Nesting Organizations](#nesting-organizations))
 
 ## Organization Types
 
@@ -30,6 +30,7 @@ When creating an organization, you can specify its type:
 | Team | A working group or team |
 | Course | An academic course or class |
 | Sponsored | An organization whose usage is sponsored or underwritten (shown with a distinct chip) |
+| Virtual Telescope Network | A network of observatories shared with it by their owners (see [Virtual Telescope Networks](#virtual-telescope-networks)) |
 | Other | Any other type of organization |
 
 ## Organization Permissions
@@ -45,7 +46,7 @@ Members can be granted specific permissions within an organization:
 | `can_manage_storage` | Configure organization external storage destinations |
 
 !!! note "Owner Permissions"
-    The organization owner automatically has all permissions and cannot be removed. Ownership can only be transferred to another member.
+    The organization owner automatically has all permissions and cannot be removed. Ownership can be transferred to another member or to another organization (see [Transferring Ownership](#transferring-ownership)).
 
 ### Plans and Billing
 
@@ -101,7 +102,7 @@ If you have `can_manage_members` permission:
 
 The email dialogs for an organization, observatory or project send only to registered people you manage, or to yourself:
 
-- members of an organization you own or administer, **including members of every sub-organization below it**;
+- members of an organization you own or administer, **including members of every sub-organization below it and of every organization it owns**;
 - members and the owner of a project you manage;
 - members of an observatory you administer.
 
@@ -111,7 +112,7 @@ The dialog lists the group's direct members; you can add other people you manage
 
 ### Viewing Members' Observations
 
-Organization owners and admins (members with `can_manage_members`) can view the observations submitted by members of their organization **and of every sub-organization below it** — but not the other way round: a sub-organization's admin does not see the parent organization's members. Project owners and admins can likewise view every observation under their project.
+Organization owners and admins (members with `can_manage_members`) can view the observations submitted by members of their organization **and of every sub-organization below it or organization it owns** — but not the other way round: a sub-organization's admin does not see the parent organization's members. Project owners and admins can likewise view every observation under their project.
 
 On **My Observations**, switch on **Everyone I manage** to list them alongside your own (the page title becomes "Observations I Manage"). The [Asterism Assistant](ASTERISM_ASSISTANT.md) can answer questions about the same observations.
 
@@ -172,7 +173,7 @@ See [Observatory Administration — Organization Members](OBSERVATORY_ADMINISTRA
 
 Just as an organization can be a member of an observatory, an organization can be granted access to a **project**. From the project's Members page, **Add Organization** shares the project with all of that organization's members at once, each capped by the permissions the organization is granted. This is the quickest way to give a whole team access without adding people individually.
 
-Access also flows **downward through ownership**: a member's effective privileges in an organization's project extend into every sub-organization that org owns, recursively, so sub-org members inherit access without being added individually. (Ownership itself is never inherited this way.)
+Owning an organization does **not** share access with it: an organization owned by another one is not its sub-organization, and its members inherit nothing from the owner. Only [nesting](#nesting-organizations) passes access between organizations. (See [What ownership by an organization gives](#what-ownership-by-an-organization-gives).)
 
 See the [Collaboration Guide](COLLABORATION.md) for how these grants combine with a user's other access.
 
@@ -186,16 +187,32 @@ For setup instructions and configuration details, see the **[External Storage Gu
 
 ## Transferring Ownership
 
-Only the current owner can transfer ownership:
+**Transfer Ownership** is in the organization's **Manage Members** view, shown to anyone who can manage its members. The dialog offers two choices:
 
-1. Go to **Organizations** → Select your organization
-2. Click **Settings** tab
-3. Click **Transfer Ownership**
-4. Select the new owner from current members
-5. Confirm the transfer
+| Choice | New owner | Who can transfer |
+|--------|-----------|------------------|
+| **To a person** | A current member of the organization | The current owner, or an admin of the organization that owns it or of its parent organization |
+| **To an organization** | Any other organization | Someone with authority over **both** organizations: the current owner (or an admin of the owning or parent organization), who also manages members of the new owner organization |
+
+1. Click **Transfer Ownership**
+2. Choose **To a person** or **To an organization**
+3. Select the new owner
+4. Click **Transfer Ownership** and confirm
+
+The previous owner stays a member of the organization. An organization cannot own itself, and a transfer that would create an ownership loop (the organization already owns the new owner, directly or further up) is refused. An organization owned by another organization can be handed back to a person the same way.
 
 !!! danger "Ownership Transfer is Permanent"
     Once transferred, you will lose owner privileges unless the new owner grants them back to you.
+
+### What ownership by an organization gives
+
+Ownership confers **control**, not nesting:
+
+- The owning organization's **owner** has full control of the owned organization, and its **admins** have their management permissions there (members, observatories, projects, billing, storage).
+- The owning organization's **plain members get nothing** in the owned organization.
+- The owned organization does **not** become a sub-organization: its members don't count as the owner's members and don't inherit the owner's access. To share access, nest it explicitly (see [Nesting Organizations](#nesting-organizations)).
+
+Owner columns show organization-owned organizations as "*Name* (org)".
 
 ## Nesting Organizations
 
@@ -213,11 +230,23 @@ From an organization's **Manage Members** view, **Move Under Organization** nest
 
 To move an organization you must manage the **new parent** and also **manage or own the organization being moved** (or already manage every hierarchy it currently sits in — for example, a university admin rearranging its own departments). An organization with no parent can only be moved by its own managers or owner.
 
-This is where the two ownership kinds arise: an organization is owned either by a **user** (the classic case) or, after a hand-off, by another **organization** — in which case there is no single owning user and the owning organization governs the child. Owner columns show org-owned organizations as "*Name* (org)".
+Checking **Make the parent organization the owner** both nests the organization and makes the parent its owner, so there is no single owning person and the parent's managers control it (see [What ownership by an organization gives](#what-ownership-by-an-organization-gives)).
 
 ### Viewing the hierarchy
 
-In the admin Control Center's Organizations pane, organizations display as a tree: top-level organizations expand to reveal their sub-organizations, and a **Show sub-orgs** switch (off by default) expands or collapses the whole tree at once. To see who can reach an organization and how, open its **membership tree** (see [Observatory Administration — Membership Trees](OBSERVATORY_ADMINISTRATION.md#membership-trees)).
+In the admin Control Center's Organizations pane, organizations display as a tree: top-level organizations expand to reveal their sub-organizations, and a **Show member orgs** switch (off by default) expands or collapses the whole tree at once. To see who can reach an organization and how, open its **membership tree** (see [Observatory Administration — Membership Trees](OBSERVATORY_ADMINISTRATION.md#membership-trees)).
+
+## Virtual Telescope Networks
+
+A **Virtual Telescope Network** is an organization type for a network of observatories run by different owners. Owners share their observatories with the network by adding it as an [observatory member](#organization-as-observatory-member); the network's members then reach those observatories.
+
+A network **owns nothing**: it cannot own observatories, projects or organizations, and projects cannot be shared with it. It can be a member only of an observatory or of another network, not of an ordinary organization. When one network is a member of another, observatory access flows down only. An existing organization can be changed to a network only if none of this is already true of it.
+
+What network members see:
+
+- **Organization picker at login** — anyone who belongs to more than one organization chooses which one to log in under (**Choose an organization**). **Make this my default organization**, or **Default Organization** in your Profile, preselects it.
+- **Network world map** — logging in under a network, or under an organization that belongs to one, opens a world map of the network's observatories, titled "*network* powered by Asterism". Click an observatory to open its Operations view. The header has **Schedule Observation**, **Schedule Real-time**, and **My Projects**, **My Observations**, **My Files** and **My Activities**. A side panel lists the network and the owners of other observatories you can access (your own as **Mine**); tick or untick them to change what the map shows, or use **Reset to defaults**. A member of several networks clicks the network name to switch. **Virtual Telescope Network** can also be chosen as your Default View.
+- **Grouped observatory pickers** — in Operations View, Schedule Observation and Schedule Real-time, observatories are grouped by network and by organizations that own two or more observatories. An observatory appears under every network it belongs to, and each group expands or collapses.
 
 ## Announcements
 

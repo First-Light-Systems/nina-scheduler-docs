@@ -1,6 +1,6 @@
 # My Files
 
-**Document Version**: 1.2 | **Last Updated**: November 2026
+**Document Version**: 1.3 | **Last Updated**: December 2026
 
 The My Files page lets you browse, search, preview, and download all your captured science images across every observation — organized by target, project, or date.
 
@@ -68,6 +68,17 @@ When you expand an observation, files appear in a card grid showing:
 
 Click a thumbnail to open a full-size preview in a lightbox viewer.
 
+### Star Lists
+
+Some frames come with a **star list** (a `.star` file), listed beside its frame. Instead of a thumbnail its card reads **Star list**. Click **View star list** to open it in the browser:
+
+- A summary line for each channel (for example, its star count and FWHM)
+- The contents as a collapsible tree, with **Expand all**, **Collapse all** and **Copy JSON**, and a copy button on each node
+- Lists of stars can switch between tree and **table** view; table columns sort and page
+- **Search keys and values** opens the branches that match and filters table rows
+
+Very large star lists (over 50 MB) don't open in the viewer; use **Download** instead. Star lists also appear with their frames on the observation's page and in the floating observation window's **Results** tab.
+
 ---
 
 ## Downloading
@@ -100,6 +111,39 @@ You can select whole observation or target rows and delete their files in bulk. 
 
 !!! warning "Deletion is permanent"
     Deleting files cannot be undone. You can only delete your own files (administrators can delete any file).
+
+---
+
+## Advanced Search
+
+**Advanced Search** finds individual images across your observations by their metadata **and** any FITS header keyword, then downloads the matches. Open it with the **Advanced Search** button at the top of **My Files**, **My Observations** or **Search Observations**.
+
+### Building a Search
+
+| Field | Matches |
+|-------|---------|
+| **Users**, **Observatories**, **Projects** | Leave blank for any. Users lists people in the organizations you belong to. |
+| **Target(s)** | Comma-separated; matches any of them |
+| **Filter(s)** | Comma-separated, for example `Ha, OIII, L` |
+| **Exposure** | A comparison (=, ≤, <, >, ≥) and a value in **Seconds** |
+| **Captured from** / **Captured to** | Capture date range (blank = any) |
+| **File types** | **raw** and/or **calibrated** |
+| **Observation status** | Tick the statuses to include, or **All** |
+
+Under **FITS header criteria**, add rows of **Keyword**, **Op** and **Value** (for example `AIRMASS` < `1.5`). Common keywords are suggested, but any keyword can be typed. The operators are =, ≠, <, ≤, >, ≥, **contains**, **exists** and **not exists**. Use **+** and **−** to add and remove rows, then click **Search**. **Clear** resets the form.
+
+Results only ever include images you are allowed to see: your own and those in projects you can view.
+
+### Results
+
+Chips above the table give the number of matching files, how many are raw and calibrated, and their total size. The table has one row per image (**Image**, **Target**, **Observation**, **Observatory**, **User**, **Type**, **Exp**, **Filter**, **Captured** in UTC) plus a column for each header keyword you searched on. Click any column heading to sort. Click an image name to open its [file detail page](#file-details).
+
+If the search would have to scan too many files, a warning says the results may be incomplete: add more criteria to narrow it.
+
+### Downloading Matches
+
+- **Download ZIP** downloads every match as one ZIP. Choose **Raw**, **Calibrated** or **Both** first; files go into `raw/` and `calibrated/` folders in the ZIP. A ZIP is limited to 500 files or 20 GB; for more, narrow the search or use [Push Externally](#push-to-external-storage).
+- **Headers (N)** downloads just the FITS headers, as a text file, for the rows you have ticked. The checkbox in the table heading selects **all** matching results, on every page.
 
 ---
 

@@ -1,7 +1,7 @@
 # NINA Plugin Setup Guide
 
-**Document Version**: 2.0 | **Last Updated**: November 2026
-**Plugin Version**: v5.8.4.0
+**Document Version**: 2.2 | **Last Updated**: December 2026
+**Plugin Version**: v5.9.0.11
 
 > **What's New in v1.7** (June 2026):
 > - **Rebranded to Asterism** — the plugin's displayed name in NINA is now **Asterism** (formerly "Science Scheduler"). Your existing install, settings, and the `ScienceScheduler` plugin folder are unaffected — only the display name changed.
@@ -142,7 +142,7 @@ If an update is available, a green banner appears in the plugin settings showing
 
 Updates are downloaded over an **HTTPS, certificate-pinned** channel, and every downloaded package is verified against a server-supplied **SHA-256 checksum** before installation, so a tampered or corrupted update is rejected. Because pinning requires TLS, a development server with no certificate cannot serve updates by default.
 
-For that case only, the **Plugin Updates** section offers an opt-in **"Allow updates over plaintext (development servers only)"** checkbox (default off). It takes effect only when your server URL is already plaintext (`ws://` or `http://`) and never downgrades a `wss://` or `https://` server — so enabling it on a production observatory cannot produce a plaintext download — and the checksum is still verified. Leave it off unless you are testing against a local development server.
+For that case only, the **Plugin Updates** section offers an opt-in **"Allow updates over plaintext (development servers only)"** checkbox (default off). It takes effect only when your **Server** setting starts with `ws://` and never downgrades a secure server — so enabling it on a production observatory cannot produce a plaintext download — and the checksum is still verified. Leave it off unless you are testing against a local development server.
 
 ### Required Updates
 
@@ -164,12 +164,51 @@ Your administrator may set a minimum required plugin version. If your installed 
 
 ### Server Configuration
 
-| Field | Description | Example |
-|-------|-------------|---------|
-| **Server URL** | WebSocket URL of your scheduler server | `ws://scheduler.example.com` |
-| **API Key** | Authentication key for your observatory | Leave blank for new registration |
+#### Server
 
-**Note:** Get these values from your system administrator.
+Enter the server's **host name**. Nothing else is needed: the secure connection and the port are filled in for you.
+
+| Enter | Result |
+|-------|--------|
+| *(blank)* | The default server, `scheduler.first-light-systems.com` |
+| `scheduler.example.com` | A secure connection to that server |
+| `scheduler.example.com:8443` | The same, on port 8443 |
+| `wss://scheduler.example.com` | The full address is used as entered |
+| `ws://192.168.1.20:8080` | An **unencrypted** connection, for development and test servers |
+
+- Only `wss://` and `ws://` are accepted in front of the name. An address the plugin can't use is not saved: the reason is shown and the previous setting is kept.
+- With `ws://`, the plugin warns that communication is not encrypted. Anyone on the network could then read the API key and your data.
+- A changed server is used straight away, with no NINA restart. If an observation is running, the plugin reconnects when it ends.
+
+#### Server buttons
+
+| Button | Shown | What it does |
+|--------|-------|--------------|
+| **Test Connection** | Always | Checks each step of reaching the server. The API key is not used, nothing is changed, and a running session is not disturbed. |
+| **Register Observatory** | When no API key is saved | Shows the values to register for you to confirm, then registers this observatory. See [Observatory Registration](OBSERVATORY_REGISTRATION.md). |
+| **Validate Key** | When an API key is saved | Checks that the server accepts the saved key and that this PC is the one on record. If the key is refused and a new one is waiting on the server, the new key is collected and saved. |
+| **API Key** | Always | Opens the **Server Connection** window, to enter a key from a server administrator, or to show or remove the saved one. |
+
+The API key is **not shown on this page**, so it can't be changed by accident.
+
+#### Server Connection window
+
+All four buttons open this window. It shows the server, the connection status, which kind of key is saved with its last characters, and the result of each test step:
+
+| Step | Checks |
+|------|--------|
+| **Server address** | The **Server** setting is valid |
+| **Server reached** | The name is found and the server answers |
+| **Secure connection** | The server's certificate is accepted (skipped for `ws://`) |
+| **Server healthy** | The server reports that it is working |
+| **Live connection** | The WebSocket connection opens; a proxy or firewall can block it |
+| **API key** | The server accepts the key; if not, whether it is unknown, expired or replaced |
+| **Hardware fingerprint** | This PC is the one on record for the observatory |
+
+**Test Connection** skips the last two steps because it doesn't use the key. **Copy Details** copies the result to send to support; the API key is never included.
+
+!!! note "Plugin 5.9.0.10 and earlier"
+    Older versions have **Server URL** and **API Key** text boxes instead. Enter the full address, for example `wss://scheduler.first-light-systems.com`, and restart NINA after changing it.
 
 ### Observatory Information
 
@@ -387,6 +426,27 @@ Sequential Container   [Darks Needed + a time condition]    ← dusk or dawn dar
 
 Always give a **dark block** a time condition as well as Darks Needed, and give a **Sky-mode flat block** a Sun Altitude (and, if you have one, Loop While Safe) condition — these are what end the block when your twilight window closes. Asterism Darks captures a set only when the camera's live temperature matches it, and **skips any set whose readout mode the camera doesn't offer** rather than capturing at the wrong mode. Making the camera dark (cover, roof, opaque filter) is your sequence's job. See the [Calibration Guide](CALIBRATION_GUIDE.md#capturing-darks-in-a-sequence) for full details.
 
+### Other Asterism Sequencer Items
+
+The **Asterism** category also has these general-purpose items:
+
+| Item | Type | Purpose and settings |
+|------|------|----------------------|
+| **Log to Asterism** | Instruction | Sends a message (up to 500 characters) to the observatory's **Observatory History** and live **Event Log**, with a severity of **Info**, **Warning** or **Error**. Formerly named *Log to Observatory*. |
+| **Signal Observatory State** | Instruction | Reports an [operational state](#operational-state) to the server: **Dusk Startup**, **Dusk Cooldown**, **Ready**, **Weather Hold**, **Shutdown** or **Error**. The state appears live in the Operations view header. |
+| **Asterism Shutdown** | Condition | Loops **Until** or **While** the server has commanded the observatory to shut down: use it to stop the observing work when an admin shuts the observatory down, and to wait for the resume. See [Observatory Shutdown and Resume](OBSERVATORY_ADMINISTRATION.md#observatory-shutdown-and-resume). |
+| **Asterism Device Connected** | Condition | Loops **Until** (default) or **While** a chosen NINA device reports connected: Camera, Mount, Filter Wheel, Focuser, Guider, Dome, Safety Monitor, Rotator, Switch, Flat Device or Weather. It watches in the background and cuts the running instruction short (for example a Wait) as soon as the answer changes. |
+
+Both instructions have a **Send** setting, useful inside a loop:
+
+| Send | Behavior |
+|------|----------|
+| **Every time** | Sends on every run (the default; sequences saved before this setting existed load with it) |
+| **Once** | Sends on the first run only, until NINA restarts or the sequence is reloaded |
+| **At most every** *N* **min** | Skips repeats within *N* minutes (1 to 1440, default 10) |
+
+In a **Log to Asterism** message, `{SwitchBot}` and `{Seestar}` are replaced by the Bluetooth addresses set in the plugin options (see [Seestar Smart Telescopes](#seestar-smart-telescopes)), and any other `{Name}` by the value of the Sequencer Powerups variable of that name, for example `{SeestarIP}`.
+
 ### Telemetry and Equipment Reporting
 
 The plugin automatically reports telemetry data to the server, including:
@@ -402,6 +462,7 @@ The telemetry collector starts and stops cleanly with the plugin connection, red
 The plugin uses a **single-owner communications model** — only one WebSocket connection is maintained per observatory, regardless of how many NINA container instances exist. This means:
 
 - **No duplicate connections**: NINA creates multiple container instances internally, but only one owns the WebSocket connection
+- **One connection for the options page and the sequence**: a server or API key change made on the options page takes effect in a loaded sequence, without restarting NINA (plugin 5.9.0.11)
 - **Automatic reconnection**: If the connection drops, the plugin reconnects automatically with exponential backoff
 - **Clean sequence reload**: When you load a new sequence, the plugin detects the stale owner and seamlessly transfers ownership without creating duplicate connections
 - **Shared resources**: All container instances share the same connection, ensuring messages route correctly
@@ -433,6 +494,67 @@ Shutdown (your standard shutdown sequence)
   ├── Warm Camera
   └── Disconnect Equipment
 ```
+
+---
+
+## Seestar Smart Telescopes
+
+Asterism runs ZWO Seestar smart telescopes through NINA. NINA connects to the Seestar's built-in ASCOM Alpaca server (port 32323), and the Asterism plugin adds sequencer items for powering the Seestar and recovering from its connection problems.
+
+### Seestar equipment
+
+- **Cameras have no cooler.** Leave **Cool Camera** out of a Seestar sequence.
+- **Minimum exposure.** A Seestar camera that reports a minimum exposure as short as 1 ms is accepted when the plugin connects. Observation exposures still start at 0.1 s.
+- **Seestar S30 Pro: two cameras.** The S30 Pro has a **Telephoto** and a **Wide Angle** camera on one mount. The plugin pairs each camera with its focuser automatically, from the Alpaca device names; no setup is needed. Other Seestar models run as single-camera observatories.
+
+On an S30 Pro:
+
+| | Telephoto | Wide Angle |
+|---|---|---|
+| Filters | The filter wheel (**Dark**, **IR**, **LP**); **Dark** is for calibration only | A fixed **IR-cut** filter and no filter wheel. While the Wide Angle camera is active the filter wheel is disconnected, and its frames are recorded with `FILTER = IR-cut` |
+| Centering and autofocus | Run on this camera | Uses the Telephoto's pointing and its own last focus position |
+| Default | Observations start and end on the Telephoto | |
+
+The Operations view and the observatory page show a **Camera** card and a **Focuser** card for each camera; the one NINA has connected carries the live data. In a real-time session (see [Direct Control Windows](OBSERVATORY_ADMINISTRATION.md#direct-control-windows)), the controller's **Camera** section shows the active camera and switches to the other with **Switch** (the Filter section then shows the fixed filter).
+
+### Seestar Support items
+
+These are in the **Asterism (Seestar Support)** category of the sequencer palette. The Bluetooth items use the Bluetooth LE radio of the NINA PC.
+
+| Item | Type | Purpose and settings |
+|------|------|----------------------|
+| **Bluetooth Discovery** | Instruction | Scans for Bluetooth LE devices for **Scan for** *N* seconds (1 to 60, default 10) and lists each one's address, signal, kind (SwitchBot or Seestar), battery and name. Use it to find your Bot's and Seestar's addresses. Fails if Bluetooth is unavailable. |
+| **Bluetooth Device Seen** | Condition | Loops **Until** (default) or **While** a matching device is in range. **seen** takes name prefixes and/or addresses, comma-separated (empty = any device); **Kind** is Any, SwitchBot or Seestar; **Min** is the minimum signal in dBm (default -100). It decides from the latest stored scan alone, whether from Bluetooth Discovery or an earlier check. It scans again only when that scan is older than **Reuse scans ≤** *N* **s** (default 60); 0 scans on every pass. A failed scan ends the loop. |
+| **SwitchBot Press** | Instruction | Sends a command to a SwitchBot Bot, for example one mounted on the Seestar's power button. **Bot** is the Bot's address (default `{SwitchBot}`); the action is **Press**, or **On** / **Off** for a Bot in switch mode. **Password** is needed only if one is set in the SwitchBot app, and is saved in the sequence file. **Timeout** is 5 to 60 s (default 15). **Dry run** logs the command without sending it. Fails if the Bot can't be reached or doesn't answer OK. |
+| **Alpaca Server Reachable** | Condition | Loops **Until** (default) or **While** an ASCOM Alpaca server answers, for example until the Seestar has finished booting. **reachable** is `host` or `host:port`; empty means the Seestar of NINA's telescope. **Timeout** is 1 to 30 s (default 3). Checked once per loop pass; a server that can't be resolved ends the loop. |
+| **Alpaca Device Responding** | Condition | Loops **While** (default) or **Until** one Alpaca device answers a live property read. It catches a Seestar whose server still answers while the device driver has stopped responding, which otherwise makes NINA appear hung. Choose the device type and **#** (0 for the first), the **property** to read (default `connected`; a property such as `siderealtime` tests the link to the scope more thoroughly), the **server** (as above), the **timeout** (1 to 30 s, default 3), and how many **fails in a row** count as dropped (1 to 10, default 2). It probes in the background and interrupts the running instruction as soon as the device drops. |
+
+**Device names and variables.** Set the Bot's and the Seestar's Bluetooth addresses once in **Options → Plugins → Asterism → Bluetooth** (**SwitchBot address**, **Seestar address**); sequence items can then name them as `{SwitchBot}` and `{Seestar}`, so one sequence works at every observatory. In the Bluetooth and Alpaca items, any other `{Name}` is the value of the Sequencer Powerups variable or constant of that name, for example `{SeestarIP}`. A missing setting or variable ends a Bluetooth Device Seen loop.
+
+**SwitchBot safety limit.** Commands to one Bot are sent at least 5 seconds apart, and at most 3 commands per Bot per minute; more are refused without being sent, so a sequence that loops by mistake can't keep toggling a power button.
+
+**Power loops.** A Seestar that is switched off disappears from Bluetooth. A loop that presses the power button until the Seestar appears (or disappears) must see a fresh scan on each pass, so set **Reuse scans ≤ 0 s** on its Bluetooth Device Seen condition. With the default 60 s it can reuse an old result and press again.
+
+A typical Seestar layout:
+
+```
+Sequential Container   [Bluetooth Device Seen: Until {Seestar}, Reuse scans ≤ 0 s]   ← power on
+├── SwitchBot Press   ({SwitchBot}, Press)
+└── Wait for Time Span
+
+Sequential Container   [Alpaca Server Reachable: Until]          ← wait for boot
+└── Wait for Time Span
+
+Connect All Equipment
+
+Sequential Container   [Asterism Device Connected: Until Camera]  ← wait for the camera
+└── Wait for Time Span
+
+Sequential Container   [Alpaca Device Responding: While Telescope]
+└── Asterism Container
+```
+
+As with any observatory, your sequence remains responsible for safety (see [Safety and Responsibility](#important-safety-and-responsibility)).
 
 ---
 
@@ -603,8 +725,8 @@ If you experience issues with stuck observations or upload queue problems:
 | Issue | Check |
 |-------|-------|
 | Plugin not loading | NINA version, .NET runtime, file location |
-| Can't connect | Server URL, network access, firewall |
-| Registration fails | Required fields filled, valid email |
+| Can't connect | **Test Connection** on the options page shows which step fails |
+| Registration fails | Required fields filled, valid email, location set in NINA |
 | No observations | Queue status, operations enabled, visibility |
 
 See [Troubleshooting](TROUBLESHOOTING.md) for detailed solutions.

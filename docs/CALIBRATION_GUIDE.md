@@ -1,6 +1,6 @@
 # Calibration Guide
 
-**Document Version**: 1.5 | **Last Updated**: December 2026
+**Document Version**: 1.6 | **Last Updated**: December 2026
 
 > **What's New** (December 2026):
 > - **One readout mode for flats** — with a camera's **Flat Readout Mode** set, flats are taken in that mode and calibrate frames in any readout mode (see [Cameras with Multiple Readout Modes](#cameras-with-internal-stacking-and-12-bit-adcs))
@@ -122,6 +122,8 @@ Sequential Container   [condition: Flats Needed]
 ```
 
 **Flats Needed** asks the server once when the container starts. If flats are needed, the container runs through **once**; if not, the whole block is skipped. It is a one-shot gate, not a loop — capture itself decides when it has enough frames.
+
+"Needed" means **Asterism Flats would capture something**: some filter still has flat frames to take. A set that is already complete and only waiting for its flat darks doesn't count, so the block is skipped instead of switching the panel on and off for nothing. The condition's status then reads, for example, *No flats to take: 2 sets complete (B, V), waiting for flat darks*; when frames are needed it reads *2 flat sets needed (R, L)*.
 
 ### How Many Frames Are Captured?
 
@@ -268,6 +270,9 @@ Dark and bias frames are captured automatically by the gap-filling system. When 
 
 For most cameras you don't need to configure anything — the server analyzes your recent light frames and determines what dark coverage is needed. **Shutterless cameras are the exception** (see below).
 
+!!! note "Darks and bias while the telescope may not move"
+    While the telescope may not move (the shutter is not open, the mount is parked, or conditions are unsafe), the plugin keeps asking the server for work, and the server hands out only calibration that moves nothing: **darks and bias**. So gap-fill darks, including the flat darks a flat set waits for, are still taken with the shutter closed. Science observations are not accepted until the telescope may move again. Nothing is asked for while the telescope is under real-time control or operations are disabled.
+
 !!! note "Dark Frame Requirements"
     For CMOS cameras, dark frames must match the exact exposure time of your lights (rounded to the nearest second). For CCD cameras, dark frames can be scaled to different exposure times, so fewer darks are needed.
 
@@ -345,6 +350,10 @@ When the processing pipeline runs on your light images, it automatically finds a
 - **CCD**: `calibrated = (light - bias - scaled_dark) / master_flat`
 
 Matching considers camera, gain, offset, binning, readout mode, filter (for flats), exposure time (for CMOS darks), and temperature (within tolerance).
+
+**Pedestal.** Calibrated output has **100 ADU added** after the flat division, recorded in the header as `CALPED = 100` and a HISTORY line. A correct dark leaves a sky-less background near zero, and without the pedestal the negative half of it would be clipped to 0, biasing photometry. Subtract `CALPED` for zero-based values. Calibrated files made before the pedestal was introduced (late November 2026) have none and are 100 ADU lower: don't stack old and new calibrated files together without allowing for it.
+
+**Refused calibrations.** If the matched dark is clearly brighter than the image (its level is well above the image's, typically a dark that light reached), the calibration is refused rather than producing a damaged frame. In a calibrated ZIP that frame is included raw, named `_UNCALIBRATED` (see [Download as ZIP Archive](OBSERVATION_FILES.md#download-as-zip-archive)).
 
 Calibrated images are cached for performance. When a new master is created, the cache is cleared so images are recalibrated with the latest masters on next access.
 

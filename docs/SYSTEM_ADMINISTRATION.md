@@ -1,6 +1,15 @@
 # System Administration
 
-**Document Version**: 1.2 | **Last Updated**: September 2026
+**Document Version**: 1.3 | **Last Updated**: December 2026
+
+> **What's New in v1.3** (December 2026):
+> - **Users pane** sorting and organization tree; **Processing** options per user (provisional)
+> - **Observatory shutdowns set by a server admin**, and the **All** / **Include Inactive** choices in the Control Center lists
+> - **System Analytics** computed on the server
+> - **Observatory Support Tools** in the Service Center, with network addresses from the Asterism Agent
+> - **System Status**: upload lag fix, 24 h peak rate, Object Storage Used tile
+> - **Storage cleanup**: purge queue, raw calibration reaper, and *Release frames reserved by deleted masters*
+> - Plugin Manager: clear message for a non-ZIP upload; plugin-release read endpoints accept user API keys
 
 > **What's New in v1.2** (September 2026):
 > - **User Management** section — invitations, reactivation notices, login history, per-user activity logs, default-view control, "View as user", the Access Tree, and emailing selected users
@@ -45,6 +54,23 @@ To see exactly what a specific user sees, use **View as user** on the Users pane
 ### Emailing selected users
 
 From the full Users view, tick a set of users, click **Email**, and compose a subject and message. The message is delivered server-side through the email service as a **separate copy to each recipient** (so no one sees the others' addresses), with you set as the Reply-To.
+
+### Users pane
+
+The Control Center **Users** pane:
+
+- **Sortable columns.** Click **Name**, **Organization(s)**, **Email** or **Last login** to sort; click again to reverse. The default is Last login, newest first; users who never logged in come last. A line under the filter box says how the list is sorted.
+- **Organization view.** Sorting by Organization(s) moves that column to the left and lists every active organization (except Virtual Telescope Networks) as a tree. Sub-organizations are indented under their parent (one with two parents appears under both). Organizations start collapsed: **+** shows an organization's direct members, **−** hides them. A user appears under every organization they're a direct member of; **No Organization Affiliation** comes last. Filtering opens the organizations with a match.
+- Server admins have a small **admin** tag beside their name. **View as user** and **Reset password** are shown to server admins only.
+
+On **/admin/users** there is no Role column: a server admin has the Server Admin (shield) icon to the left of the name. The user details dialog still shows the role.
+
+!!! note "Observatory and organization admins"
+    Observatory admins and organization owners/managers can also open the Users pane and /admin/users. The user list the server returns to them is not limited to their own members.
+
+### Processing options (provisional)
+
+The user edit dialog has two server-admin-only checkboxes, under **Include Asterism Agent**. **Include Processing Extensions** gives the user **Schedule Application** in the Operations View **Obs** menu and the Processing step when submitting observations. **Include Processing Debug** gives the **Application Debug** tool in the same menu, which runs a Processing script in the server sandbox one stage at a time (it needs the app-runner, which is deployed on lab/dev only). Both are off by default, even for server admins, and users can't turn them on for themselves. Processing is provisional and not in the public documentation yet.
 
 ### Access Tree
 
@@ -184,19 +210,26 @@ The observation data cleanup tool (which removes all observations and files) off
 
 ## System Analytics
 
-The analytics dashboard (**System** → **Analytics**, `/admin/analytics`) provides a high-level view of system activity through four summary cards:
+The **System Analytics** page (`/admin/analytics`) and the Control Center **Observation Analytics** card and pane are computed in the database by the server (`GET /analytics/system`, `GET /analytics/observations/daily`); they no longer count a capped list in the browser.
 
-| Metric | Description |
-|--------|-------------|
-| **Total Observations** | Total observations across all statuses |
-| **Completion Rate** | Completed observations as a percentage of completed + failed |
-| **Total Exposures** | Total number of exposures across all observations (with cumulative observation time shown beneath) |
-| **Active Observatories** | Online observatories out of the total registered |
+| Card | How it's counted |
+|------|------------------|
+| **Total Observations** | Leaves out deleted and calibration observations (shown as "*n* deleted, *n* calibration not counted") |
+| **Completion Rate** | Completed (incl. completed series) ÷ runs that ended (completed, partially completed, failed, aborted). Cancelled and expired are not in the denominator. |
+| **Total Exposures** | Exposures taken, with shutter-open time beneath; includes deleted observations |
+| **Active Observatories** | Connected / total active observatories |
+| **Active Users** | Users, leaving out deactivated accounts |
+| **Organizations** | Organizations |
+| **Files Stored** | Size and count of uploaded files |
+| **Telescope Time** | Wall-clock telescope time; includes deleted observations |
 
-The page also shows an observation status breakdown (pending / completed / failed) and a system health panel.
+Below are an **Observation Status** breakdown and a **System Health** panel (Observatories Online, Shutter-Open Time, Science Frames Still Stored). System Health is returned to server admins only.
 
-!!! note "Metrics not shown here"
-    This page does not display user counts, organization counts, or storage usage. For per-user, per-project, and per-observatory usage — including data-volume figures — see the [Reporting Guide](REPORTING_GUIDE.md).
+**Scope.** A server admin sees everything. Observatory and organization admins can open the page too and see the observatories they administer (owner, `can_admin` member, or owned by an organization they own) and the organizations they own or manage members of; anyone who administers none gets 403. `GET /analytics/observations` stays server-admin only.
+
+**Deleted observations.** Deleting an observation clears its `assigned_to`, so the server records `deleted_from_observatory` to keep attributing its work. Observations deleted before this field existed are filled by `dist/scripts/backfillDeletedObservationObservatory.js` (dry run by default; `--apply` writes). Observations removed by bulk delete are deleted outright and are in no figure.
+
+For per-user, per-project, and per-observatory usage, see the [Reporting Guide](REPORTING_GUIDE.md).
 
 ---
 
@@ -247,6 +280,13 @@ The system health endpoint (`/api/health`) reports:
 - Review server logs for error patterns after deployments
 - Review backup list to ensure recent backups exist
 - Watch storage usage trends to plan capacity
+
+### System Status
+
+**System Status** (Service Center tab, the Control Center Infrastructure pane, and `/admin/status`):
+
+- **Object Storage Used** tile in the top row: bucket total, object count, and the time of the listing it came from. The server lists the bucket in the background, at most hourly and only when asked, and keeps the last complete listing. The tile reads **Calculating…** until the first listing after an API start finishes, or **Unavailable** with the reason. Tunables: `BUCKET_STATS_TTL_MS` (1 h), `BUCKET_STATS_RETRY_MS` (5 min), `BUCKET_STATS_IDLE_TIMEOUT_MS` (60 s).
+- **Observatory Upload Lag** table: lag is now the newest-captured raw frame's own upload delay, net of exposure time. Server-made calibrated copies, lone late stragglers and pipeline delay no longer show as a backlog. Only rows that need attention (backlog, stalled, processing behind) are colored as warnings and sort first; **caught up** means recent frames arrived late but the plugin reports nothing backed up. A new **Peak/hr (24h)** column shows the most raw frames received in any 60 minutes over the last 24 hours.
 
 ### Crash Reports
 
@@ -355,6 +395,38 @@ Observatory owners and admins see an administration section with a scoped dashbo
 
 ---
 
+## Storage Cleanup
+
+### Purge Queue
+
+Deleting files no longer removes objects inside the web request. File records move to the `storage_purge_queue` collection, and a paced background worker in the API removes the objects and retries failures. The worker never removes an object that a live file or the calibration library still uses; it checks again at removal time. A delete request answers after about 3 s (`DELETE_REQUEST_BUDGET_MS`), and the client sends the rest again. `GET /admin/storage/purge-queue` shows the queue.
+
+| Setting (`docker-compose.prod.yml`) | Prod default | Effect |
+|-----|-----|-----|
+| `STORAGE_PURGE_ENABLED` | `true` | `false` stops the worker |
+| `STORAGE_PURGE_DRY_RUN` | `true` | Logs what it would remove; removal needs `false` in `.env.prod` |
+| `STORAGE_PURGE_CONCURRENCY` | `2` | Parallel removals |
+
+B2 keeps removed versions for one day only.
+
+### Raw Calibration Reaper
+
+Calibration uploads are first stored as a raw object at `calibration/<observatory>/<date>/<name>`; the pipeline then writes the processed copy elsewhere. A daily job in the API hands a leftover raw object to the purge queue only when its date is more than 7 days old, nothing points at it, and it is not the only copy (every completed upload has a live file whose stored copy exists and is at least as large, or its file was deleted and has no frame). Anything else is kept and checked again later. Removal then waits a 24 h cancel window in the purge queue.
+
+| Setting | Prod default | Effect |
+|-----|-----|-----|
+| `CALRAW_REAP_ENABLED` | `true` | Kill switch |
+| `CALRAW_REAP_DRY_RUN` | `true` | Live only when exactly `false` |
+| `CALRAW_REAP_MIN_AGE_DAYS` | `7` | Minimum age |
+| `CALRAW_REAP_MAX_KEYS_PER_RUN` | `500` | Cap per run |
+| `CALRAW_REAP_PURGE_DELAY_MS` | `86400000` | Cancel window (delete purge items with source `calibration_raw_reap` to cancel) |
+
+`scripts/calrawReapReport.ts` is a read-only report of every eligible key; run it and review it before going live.
+
+### Release Frames Reserved by Deleted Masters
+
+Calibration deletes go through one routine and the purge queue. Deleting a master releases its source frames unless another kept master lists them; automatic actions (retention, mismatch cleanups) release nothing. On the calibration library's **Maintenance** tab, server admins see how many frames are reserved by deleted masters and a **Release frames reserved by deleted masters** button that frees only those. **Release ALL consumed frames (including those live masters use)** frees every consumed frame and warns first. Check the reserved count before releasing on production: older code deleted masters without releasing their sources.
+
 ## Plugin Release Management
 
 Server administrators publish and manage NINA plugin releases from the **Plugin Manager** (in the Service Center) and the standalone Plugin Release Management page. You upload a release ZIP with Markdown release notes, a version, and a minimum NINA version, and can mark a build as a prerelease, edit its notes afterward, and hide or delete releases.
@@ -364,9 +436,41 @@ Two points matter operationally:
 - **Minimum required plugin version is an enforcement gate**, not a label. Plugins below the configured minimum are **blocked from performing observations** until they update (leave it blank to allow all versions). This is the highest-consequence control here.
 - **Downloads are audited.** Each successful package fetch by an observatory's plugin is recorded as a `plugin_software_downloaded` event in that observatory's history (attributed via its API key). Downloads initiated from the admin GUI carry no observatory context and are not logged.
 
+A file that isn't a ZIP (for example the bare plugin DLL) is refused with a message naming the file and the ZIP to upload instead (`ScienceScheduler-<version>.zip`, from the plugin's Release build `dist` folder). A ZIP over 100 MB is refused as too large.
+
+The read endpoints (`GET /plugin-releases`, `/latest`, `/:version/download`) accept a user API key sent as HTTP Basic, as well as Bearer tokens and observatory API keys. The Asterism Agent installer build uses this to bundle the newest active release.
+
 The client side of updates — how a plugin checks for, downloads, and installs releases, and the update security model — is covered in [Plugin Setup](PLUGIN_SETUP.md#plugin-updates).
 
+## Observatory Support Tools
+
+The Service Center tab **Observatory Support Tools** has three sub-tabs.
+
+### Update Tools
+
+Upload the current file for each tool: **Asterism Agent Setup**, **Asterism Agent**, **Asterism Plugin**, **Seestar Virtual Switch**, **Asterism Mobile App (Android)**, and **Asterism Mobile App (iOS)** (not yet available). Uploads go in 8 MB chunks, up to 500 MB. Each tool has a version (from the file name, or set by hand), rich-text **Text sent with this download**, and a change history of every file and text change.
+
+The **Asterism Plugin** follows **Plugin Manager**: after every release upload, edit or delete there (and once at server start) it points at the newest active release, prereleases included, and shows "Version x (from Plugin Manager)". A file uploaded by hand stays until Plugin Manager next changes; when no active release is left, a file that came from Plugin Manager is cleared.
+
+### Send to User
+
+Enter an **Email address**, **Salutation** and **Personal message**, tick the tools, and click **Send Email**. Each tool gets a personal download link that works for 24 hours and only for that email address. Downloads resume if cut. Below the form, every link sent (Sent, To, Item, Expires, Downloads, Sent by) and every use of a link (with IP address and outcome) is listed.
+
+### Support Info
+
+One row per observatory that has run the Asterism Agent Setup, with run details and the owner's email and phone. The support-account password is encrypted; only admins can reveal it, and every reveal is audited. Several setup report keys can be active at once; each can be **retired** (installer replaced) or **revoked** (key leaked).
+
+The **Network** column shows the observatory PC's LAN, Wi-Fi and Tailscale addresses, reported by the Asterism Agent after each boot and whenever they change. Each address links to the Agent's status page on port 8780. The column also shows when the addresses were last seen and flags **changed since setup report**; the expanded row has the full details and every change with what it replaced. Change history is kept 90 days, at most 50 entries per observatory.
+
 ## Advanced Observatory Controls
+
+### Shutdowns Set by a Server Admin
+
+A server admin can [shut down an observatory](OBSERVATORY_ADMINISTRATION.md#observatory-shutdown-and-resume) from the same places as its managers, and also from the icon on its row in the Control Center **Observatories** pane (starting a shutdown there is for server admins only). A shutdown commanded by a server admin is automatically **enforced**: it shows *Shut down by an administrator*, and only a server admin can resume it; the server refuses a resume from an owner or observatory admin. A timed one still resumes on its own. There is no separate enforcement option.
+
+### All and Include Inactive
+
+On the Control Center **Observatories** card and pane and the **Projects** pane, server admins also get **All** (every observatory or project) beside Own and Can Access, and start on All. The Observatories pane's **Include Inactive** switch (server admins) applies to the card too.
 
 ### Dynamic Run-Until (advanced)
 
