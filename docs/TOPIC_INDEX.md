@@ -255,6 +255,7 @@ An alphabetical reference to topics, features, and concepts across the Asterism 
 
 ## U
 
+- **Uncompressed uploads badge** — [Observatory Administration](OBSERVATORY_ADMINISTRATION.md#uncompressed-upload-warning), [Plugin Setup](PLUGIN_SETUP.md#rice-compression-for-fits-files)
 - **Uncovered configuration** (calibration) — [Calibration Guide](CALIBRATION_GUIDE.md#needs-tab)
 - **User profile** — [User Profile](USER_PROFILE.md)
 

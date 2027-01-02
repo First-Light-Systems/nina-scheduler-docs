@@ -1,7 +1,10 @@
 # Observatory Administration
 
-**Document Version**: 2.12 | **Last Updated**: December 2026
+**Document Version**: 2.13 | **Last Updated**: January 2027
 
+> **What's New in v2.13** (January 2027):
+> - **Uncompressed Upload Warning** — what the "Uncompressed uploads" badge means, how long it stays after the setting is fixed, and how to turn it off for a site that wants uncompressed files
+>
 > **What's New in v2.12** (December 2026):
 > - **Observatory Shutdown / Resume** — stand an observatory down remotely, for tonight or indefinitely, with a required reason
 > - **Admin Control Center** — Own / Can Access selector on the Observatories and Projects lists, organization Type column and filter, organization access tree, and Analytics computed on the server for what you administer
@@ -656,6 +659,39 @@ This ensures all observatories run a compatible plugin version and is typically 
 The **Check for Updates** button in plugin settings triggers an immediate check. This works even without an active WebSocket connection — it queries the server's REST API directly.
 
 > **See also**: [Plugin Setup — Plugin Updates](PLUGIN_SETUP.md#plugin-updates) for the full installation walkthrough including first-time setup.
+
+## Uncompressed Upload Warning
+
+An observatory whose NINA is not set to Rice compression uploads plain `.fits` files. They upload more slowly and use about twice the storage, because the server keeps the original beside its own compressed copy. No frames are lost. To make such an observatory easy to spot, it gets an orange **Uncompressed uploads** badge.
+
+### Where the Badge Appears
+
+- On the observatory's row in the **Observatories** list
+- At the top of the observatory's own page
+
+Hover over the badge to see when the last uncompressed file arrived (in UTC) and the NINA settings that fix it. The steps are also in [Plugin Setup — Rice Compression](PLUGIN_SETUP.md#rice-compression-for-fits-files).
+
+### How Long the Badge Stays
+
+The badge is tied to the **most recent uncompressed file**, not to the files that come after it:
+
+| Event | What happens to the badge |
+|-------|---------------------------|
+| An uncompressed file arrives | The badge appears within minutes |
+| More uncompressed files arrive | The 48 hours start again from the latest one |
+| NINA is switched to Rice compression | **Nothing changes yet.** Compressed files do not remove the badge |
+| 48 hours pass with no uncompressed file | The badge disappears on its own |
+
+So after you fix the setting, expect the badge to stay for up to **48 hours** after the last uncompressed file. This is normal and needs no action. The 48 hours are there so that an observatory which only observes on some nights keeps its warning between sessions.
+
+!!! tip "Checking that the fix worked"
+    Hover over the badge after the next night of observing. If the "last at" time has not moved, no uncompressed file has arrived since, and the badge will clear when the 48 hours are up. If the time has moved forward, NINA is still saving plain `.fits` files.
+
+The time shown can be up to 10 minutes earlier than the very last uncompressed file, because the server notes at most one per observatory every 10 minutes.
+
+### If the Site Wants Uncompressed Files
+
+Some sites keep uncompressed files on purpose, for example for their own copies on the telescope computer. On the observatory's edit page, next to the **Log upload** switch, turn on **Uncompressed uploads are intentional**. The badge goes away at once and does not come back while the switch is on. The switch is saved immediately and does not restart NINA.
 
 ## Weather and Safety Monitoring
 

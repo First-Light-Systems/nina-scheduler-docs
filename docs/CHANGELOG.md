@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.36] - 2027-01-02
+
+The "Uncompressed uploads" badge and how long it stays.
+
+### Added
+
+- **Observatory Administration — Uncompressed Upload Warning**: where the badge appears, that it stays for 48 hours after the last uncompressed file even once Rice compression is on, how to check the fix worked, and the **Uncompressed uploads are intentional** switch.
+- **System Administration — Uncompressed Upload Emails**: the once-a-day email to server admins.
+
+### Changed
+
+- **Plugin Setup — Rice Compression**, **Topic Index**: pointers to the new section.
+
+---
+
 ## [2.35] - 2026-12-31
 
 First and last name are two required fields (plugin 5.9.0.12 and the matching server).

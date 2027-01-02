@@ -479,6 +479,14 @@ A server admin can [shut down an observatory](OBSERVATORY_ADMINISTRATION.md#obse
 
 On the Control Center **Observatories** card and pane and the **Projects** pane, server admins also get **All** (every observatory or project) beside Own and Can Access, and start on All. The Observatories pane's **Include Inactive** switch (server admins) applies to the card too.
 
+### Uncompressed Upload Emails
+
+When an observatory uploads an uncompressed FITS file, all active server admins are emailed, at most **once a day per observatory** while such files keep arriving. The observatory's own managers are not emailed; they see the [Uncompressed uploads badge](OBSERVATORY_ADMINISTRATION.md#uncompressed-upload-warning) instead.
+
+- The badge stays for 48 hours after the last uncompressed file and is not cleared by compressed uploads, so an observatory that has been fixed still shows it for up to two days.
+- An email that arrives more than a day after the fix means uncompressed files are still coming in.
+- Turning on **Uncompressed uploads are intentional** on the observatory's edit page stops both the badge and the emails.
+
 ### Dynamic Run-Until (advanced)
 
 The observatory's edit screen carries a **server-admin-only** "Dynamic Run-Until (advanced)" card (plugin-options tab) that lets a running observation adapt its end time while it executes. The switches are stored per observatory; the master switch must be on for the others to apply, and the live push additionally requires a plugin that advertises the capability.
