@@ -591,6 +591,9 @@ Asterism supports Rice-compressed FITS files (`.fits.fz`), which can reduce file
 
 When enabled, NINA will save all FITS files with the `.fits.fz` extension.
 
+!!! note "The \"Uncompressed uploads\" badge"
+    An observatory that uploads plain `.fits` files gets an **Uncompressed uploads** badge on the Asterism site. After you turn Rice compression on, the badge stays for up to 48 hours after the last uncompressed file and then clears on its own. See [Observatory Administration — Uncompressed Upload Warning](OBSERVATORY_ADMINISTRATION.md#uncompressed-upload-warning).
+
 ### Benefits of Rice Compression
 
 | Aspect | Benefit |
